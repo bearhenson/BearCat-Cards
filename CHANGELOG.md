@@ -5,11 +5,16 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 ## 2026-12-23
 
 ### Added
+- Three more games: TriPeaks, Golf and Spider, each with its own levels or scoring, hints and undo.
+- How to play: illustrated instructions for every game.
+- Your own pictures on the card backs, the faces and the table. They stay on your device.
+- Photo credits: a small label on the table, and a page with every photo in use and its links.
 - The first version: Klondike solitaire, brought over from Photo Match, with undo, hints, a score and a timer.
-- A standard deck, with its own kings, queens and jacks and a paw on the back.
-- Decks made from NASA's space pictures or Unsplash's calming nature photos, picked the way Photo Match picks them, with credits for every picture.
-- Lay the cards on a beautiful photo: nature or space, with any deck.
+- Lay the cards on a beautiful photo: nature, space or your own, or one of three felts.
 - Background music: five mixes of Rattle's jazz and Pale Blue's calming sounds, off until you choose one.
 
 ### Changed
-- NASA and Zen pictures now go on the backs of the cards, with classic faces. Pictures on the faces are still there as a choice when you make your deck.
+- New cards, front and back: bear kings, cat queens, bearcat jacks and a paw in every ace, with a crimson and gold back.
+- Photos go on the backs of the cards, starting with a sunset lake. Photos on the faces are a choice.
+- One panel, Make it yours, for the backs, faces, table and music, with a live preview. It replaces choosing a Standard, NASA or Zen deck.
+- On a phone held sideways, the buttons and scores sit at the two sides, so the cards are bigger.

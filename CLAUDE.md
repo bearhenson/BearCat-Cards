@@ -1,22 +1,27 @@
 # BearCat Cards: shared instructions for Codex and Claude
 
 ## What this is
-A home for card games in the browser, starting with Klondike solitaire. It plays with a standard deck, or one made from NASA's space pictures or Unsplash's calming nature photos. Scott plans many more card games here.
+A home for card games in the browser: Klondike, TriPeaks, Golf and Spider solitaire so far. Photos from NASA, Unsplash or the player go on the card backs, the table and, as a choice, the faces. Scott plans many more card games here.
 
 ## Hard constraints
 - Plain HTML, CSS and JavaScript: no build step, framework or packages.
 - Every NASA and Unsplash picture keeps its credit and links, and Unsplash links keep their referral tags.
 - Bump the version in `sw.js` with every change to the app's files, and list new files there.
-- `solitaire-engine.js`, `solitaire.js`, `solitaire.css` and `pictures.js` came from Photo Match. When you fix something in them, check whether Photo Match needs the same fix, and tell Scott (decision 0002). The same goes for `jazz.js` (from Rattle) and `zen-sound.js` (from Pale Blue · Web), decision 0003.
+- The player's own pictures never leave the device.
+- `solitaire-engine.js` and `pictures.js` came from Photo Match, and `solitaire.js` started there. When you fix something in them, check whether Photo Match needs the same fix, and tell Scott (decisions 0002 and 0004). The same goes for `jazz.js` (from Rattle) and `zen-sound.js` (from Pale Blue · Web), decision 0003.
 - **No secrets in any file.** Keys and tokens come from the environment or a secret store, never from the repo.
 - **Keep `README.md` current.** Every change that adds, removes or changes a feature also updates the Features list in `README.md`, in the same commit.
 
 ## Map
-- `index.html`, `styles.css`, `app.js`: the start screen
-- `pictures.js`: picks the NASA and Zen pictures and writes their credits; any game can use it
-- `solitaire-engine.js`: Klondike's rules, with no screen
-- `solitaire.js`, `solitaire.css`: the cards, the deck designer and the table
-- `ambience.js`: the Table and music panel; any game can use it
+- `index.html`, `styles.css`, `app.js`: the home page
+- `games.js`: each game's name, levels, layout and how-to-play; add new games here
+- `solitaire-engine.js`, `solo-engines.js`: the rules, with no screen
+- `solitaire.js`, `solitaire.css`: the table every game is played on
+- `cards.js`, `cards.css`: how a card is drawn
+- `look.js`: the Make it yours panel (backs, faces, table, music) and the photo credits
+- `pictures.js`: picks the NASA and nature photos and writes their credits
+- `my-pictures.js`: the player's own pictures, kept on the device
+- `ui.js`: buttons, icons, panels and saving
 - `music.js`, `jazz.js`, `zen-sound.js`: the background music, made live with no sound files
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and the Home Screen app
 - `tests/`: run with `node --test`

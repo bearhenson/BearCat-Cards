@@ -213,14 +213,17 @@
   }
 
   // ---------- Photos to lay the cards on ----------
-  /** One photo from each kind of Zen scenery, and five from NASA on Unsplash.
+  /** Up to 12 Unsplash photos, starting with one from each kind of scenery.
    *  Very wide or tall ones are left out: they'd blur when they fill a screen. */
-  async function tablePhotos() {
+  async function tablePhotos(name) {
     const fits = (p) => p.source === "unsplash" && p.w / p.h > 0.6 && p.w / p.h < 1.9;
-    const [zen, space] = (await Promise.all([getPool("zen"), getPool("nasa")])).map((pool) => shuffle(pool.filter(fits)));
-    const kinds = new Map(zen.map((p) => [p.cat.slug, p]));
-    return [...kinds.values(), ...space.slice(0, 5)];
+    const list = shuffle((await getPool(name)).filter(fits));
+    const lead = [...new Map(list.map((p) => [p.cat.slug, p])).values()];
+    return [...lead, ...list.filter((p) => !lead.includes(p))].slice(0, 12);
   }
+
+  /** The file for one picture at card size, once it has loaded. */
+  const cardFile = (p) => loadImage(cardImages(p));
 
   /** An Unsplash photo no larger than `size` pixels on its longer side. */
   function sized(p, size) {
@@ -237,14 +240,13 @@
     return a;
   }
 
-  /** "Title · Photo by Name on Unsplash", or "Title · Image: Name · NASA …". */
+  /** "Photo by Name on Unsplash", or "Image: Name · NASA …", with their links. */
   function creditLine(p) {
     const frag = document.createDocumentFragment();
-    frag.append(link(p.title, withUTM(p.page)), " · ");
     if (p.source === "nasa") {
       frag.append(`Image: ${p.name} · `, link(p.via, p.profile));
     } else {
-      frag.append("Photo by ", link(p.name, withUTM(p.profile)), " on ", link("Unsplash", withUTM("https://unsplash.com/")));
+      frag.append("Photo by ", link(p.name, withUTM(p.profile)), " on ", link("Unsplash", withUTM(p.page)));
     }
     return frag;
   }
@@ -254,7 +256,9 @@
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
   }
 
-  const api = { SIZE: MAX_PHOTOS, loadSet, getPool, tablePhotos, sized, checkPhoto, link, withUTM, creditLine, mapsURL };
+  const pageOf = (p) => withUTM(p.page);
+
+  const api = { SIZE: MAX_PHOTOS, loadSet, getPool, tablePhotos, cardFile, sized, checkPhoto, link, pageOf, creditLine, mapsURL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.Pictures = api;
 })();

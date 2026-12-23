@@ -13,7 +13,7 @@
   const MIXES = {
     rainy: { name: "Rainy Lounge", about: "slow jazz, gentle rain", emoji: "🌧️", jazz: ["lounge", 72], zen: { rain: 0.4 } },
     seaside: { name: "Seaside Bossa", about: "guitar, flute, waves", emoji: "🌊", jazz: ["bossa", 104], zen: { ocean: 0.45 } },
-    garden: { name: "Garden Lo-fi", about: "mellow beats, birdsong", emoji: "🌿", zen: { lofi: 0.65, birds: 0.5 } },
+    garden: { name: "Garden Lo‑fi", about: "mellow beats, birdsong", emoji: "🌿", zen: { lofi: 0.65, birds: 0.5 } },
     morning: { name: "Morning Bebop", about: "lively jazz, birdsong", emoji: "🎷", jazz: ["bebop", 132], zen: { birds: 0.38 } },
     still: { name: "Still Water", about: "soft tones, slow waves", emoji: "🧘", zen: { tones: 0.55, ocean: 0.4 } },
   };

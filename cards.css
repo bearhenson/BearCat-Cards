@@ -1,0 +1,85 @@
+/* The cards themselves (cards.js). Set --w on any parent, and add the class
+   small below 78px and tiny below 50px. */
+.sol-face, .sol-back {
+  --red: #C32343;
+  --black: #272033;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: calc(var(--w) * 0.085);
+  background: linear-gradient(160deg, #FFFFFF, #FDF8EE);
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px rgba(40, 25, 30, 0.45), 0 1px 3px rgba(10, 10, 30, 0.35);
+}
+.sol-face.red { color: var(--red); }
+.sol-face.black { color: var(--black); }
+.sol-suit { display: block; fill: currentColor; }
+
+/* Rank and suit, side by side so a covered card can still be read */
+.sol-index {
+  position: absolute;
+  left: calc(var(--w) * 0.065);
+  top: calc(var(--w) * 0.035);
+  height: calc(var(--w) * 0.24);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--w) * 0.03);
+}
+.sol-index.turned { left: auto; top: auto; right: calc(var(--w) * 0.065); bottom: calc(var(--w) * 0.045); transform: rotate(180deg); }
+.sol-index b { font: 700 calc(var(--w) * 0.26)/1 "New York", ui-serif, "Iowan Old Style", Georgia, serif; font-variant-numeric: lining-nums; letter-spacing: -0.06em; }
+.sol-index .sol-suit { width: calc(var(--w) * 0.17); height: calc(var(--w) * 0.17); }
+
+.sol-pips { position: absolute; inset: 21% 16%; }
+.sol-pips .sol-suit { position: absolute; width: 29%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.sol-pips .turned { transform: translate(-50%, -50%) rotate(180deg); }
+.sol-ace { position: absolute; inset: 20% 14%; display: flex; align-items: center; }
+.sol-ace svg { width: 100%; }
+.sol-one { display: none; position: absolute; inset: 36% 14% 8%; align-items: center; justify-content: center; }
+.sol-one .sol-suit { height: 100%; max-width: 100%; }
+
+.sol-court, .sol-photo {
+  position: absolute;
+  inset: calc(var(--w) * 0.31) calc(var(--w) * 0.09) calc(var(--w) * 0.07);
+  border-radius: calc(var(--w) * 0.05);
+  overflow: hidden;
+}
+.sol-court::after, .sol-photo::after, .sol-back:not(.classic)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.014) #D6A33A;
+}
+.sol-photo { left: calc(var(--w) * 0.07); right: calc(var(--w) * 0.07); background: #E7E0EC; }
+.sol-court svg { display: block; width: 100%; height: 100%; }
+.sol-court .one { display: none; }
+.sol-photo img, .sol-back img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* Backs: an ivory edge, then the picture inside a fine gold line */
+.sol-back { padding: calc(var(--w) * 0.055); }
+.sol-back:not(.classic)::after { inset: calc(var(--w) * 0.055); border-radius: calc(var(--w) * 0.05); }
+.sol-back img { border-radius: calc(var(--w) * 0.05); }
+.sol-back.classic::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: calc(var(--w) * 0.05);
+  background: url("icons/back.svg") center / 100% 100%;
+}
+
+/* Small cards: a bigger rank and suit, one mark or one portrait */
+.small .sol-index { left: calc(var(--w) * 0.08); height: calc(var(--w) * 0.34); }
+.small .sol-index b { font-size: calc(var(--w) * 0.39); }
+.small .sol-index .sol-suit { width: calc(var(--w) * 0.27); height: calc(var(--w) * 0.27); }
+.small .sol-index.turned, .small .sol-pips, .small .sol-court .two { display: none; }
+.small .sol-one { display: flex; }
+.small .sol-court .one { display: block; }
+.small .sol-ace { inset: 36% 12% 6%; }
+.small .sol-ace svg { height: 100%; }
+.small .sol-court, .small .sol-photo { inset: calc(var(--w) * 0.41) calc(var(--w) * 0.055) calc(var(--w) * 0.055); }
+.tiny .sol-index { left: calc(var(--w) * 0.08); height: calc(var(--w) * 0.4); }
+.tiny .sol-index b { font-size: calc(var(--w) * 0.47); }
+.tiny .sol-index .sol-suit { width: calc(var(--w) * 0.32); height: calc(var(--w) * 0.32); }
+.tiny .sol-court, .tiny .sol-photo { top: calc(var(--w) * 0.48); }
+.tiny .sol-one, .tiny .sol-ace { top: 39%; }

@@ -2,24 +2,30 @@
 // Online, every file comes fresh from the site (so an update shows up straight
 // away, and old and new files are never mixed); a copy is kept, and used when
 // there's no connection or the network is very slow.
-const CACHE = "bearcat-cards-v2";
+const CACHE = "bearcat-cards-v3";
 const FILES = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
   "solitaire.css",
+  "cards.css",
+  "cards.js",
   "solitaire-engine.js",
+  "solo-engines.js",
   "solitaire.js",
   "pictures.js",
   "jazz.js",
   "zen-sound.js",
   "music.js",
-  "ambience.js",
+  "look.js",
+  "my-pictures.js",
+  "games.js",
+  "ui.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "icons/paw.svg",
+  "icons/back.svg",
   "icons/apple-touch-icon.png"
 ];
 const SLOW = 4000; // ms to wait for the network before using the saved copy

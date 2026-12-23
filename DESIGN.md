@@ -3,46 +3,44 @@
 Notion is the master. Apply Scott's shared DESIGN-STANDARD.md in Project Docs under All projects; record product-specific decisions and evidence here.
 
 ## Users and purpose
-Scott, and anyone he shares it with, who want a relaxed card game. The main action is dealing the cards: with the standard deck it's one tap from the start screen.
+Scott, and anyone Scott shares it with, who want a relaxed card game. The main action is playing: from the home page it's one tap.
 
 ## Personality and delight
-A friendly bear and cat on a green card table. The logo is the two of them on a pair of cards, and a paw sits on the back of the standard deck. The cards themselves stay classic, with kings, queens and jacks that read either way up. In NASA and Zen decks the picture belongs on the back, like a real souvenir deck, and pictures on the faces are a choice. NASA decks play on a night-blue table and Zen decks on a soft green one, or any deck can be laid on a photo. Cards fly out when dealt, a card with nowhere to go gives a small shake, and a win sends the whole deck bouncing off the table.
+A friendly bear and cat at a beautiful card table. The cards are the heart of it: ivory with serif numbers, fine gold lines, bear kings, cat queens, bearcat jacks and a paw print in every ace. The picture belongs on the back, like a souvenir deck. Cards fly out when dealt, a card with nowhere to go gives a small shake, streaks and finished suits get a cheer, and a win sends the deck bouncing off the table.
 
 ## Key flows and feedback
-- **Standard deck:** choose 1 or 3 cards, deal, play.
-- **NASA or Zen:** pictures pop in one by one with cheerful notes and a count, then make the deck, deal, play. The button waits until all 12 are ready.
-- **Who took it:** tap a picture to flip it to its credits.
-- **Table and music:** one 🎨 panel, on the start screen and in the game's top bar. Choices apply straight away behind the panel, and the game's clock waits while it's open. Felt and no music are the starting point. If a photo can't load, the table stays as it was and a message says so.
-- **No connection:** a plain message says to check the connection and tap the deck again. The standard deck still works.
-- **Paused, stuck or won:** the ✕ button and Esc pause the game, Hint says when it can't find a helpful move, and a win shows the score, moves and time with **Deal again**.
+- **Play:** pick a game from its picture, choose a level, play. The last choices are remembered.
+- **Learn:** the first time a game is played, How to play opens over the table: the goal, three illustrated steps and two tips. It's also on the home page and in the pause menu.
+- **Make it yours:** one panel with Backs, Faces, Table and Music, and a live preview. It opens from the home page or a game, changes apply straight away, and the clock waits. Backs and tables use the same picker: Nature, Space or My pictures.
+- **Credits:** the photographer is named under the picker and in a small label on the table. The label opens Photo credits, with a link to every photo and photographer.
+- **Stuck, lost or won:** Hint points at a helpful move and says so in words. Running out of moves offers undo, the same deal or a new one. Spider says why it can't deal when a column is empty.
+- **No connection:** cards and table fall back to the drawn back and felt, the player's own pictures and the music still work, and a message says how to try again.
 
 ## Devices and adaptation
-iPhone, iPad and computers, with touch, mouse or keyboard. Cards are sized to the window. On a phone held sideways the stock moves to the left edge and the four suit piles to the right, and the start screen becomes two columns.
+iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard. Every game works out its own card size from the space it has. TriPeaks and Golf put the stock under the cards, or beside them when that allows bigger cards. On a phone held sideways the bars move to the left and right edges, Klondike's suit piles go down the right, and Spider's stock goes down the left. Below 78 pixels wide, cards show a bigger number and one large mark.
 
 ## Accessibility and acceptance
-- Everything can be played from the keyboard, with visible focus. The pictures' credits, the pause card and the table move focus in, and leaving puts it back.
-- Cards say their names to screen readers, with the picture's title where there is one.
+- Everything can be played from the keyboard, with visible focus. Panels take the focus and give it back.
+- Cards say their names to screen readers, with the photo's title where there is one. Hints, cheers and messages are announced.
 - Reduce Motion turns off the flying cards and the bouncing win.
-- Suits differ by shape as well as colour.
+- Suits differ by shape as well as color.
 - On a photo table, the bars and empty piles get a dark tint so the writing stays readable over any picture.
-- On a phone, cards are about 47 pixels wide: seven columns have to fit. The strip of a covered card is shorter than 44 pixels.
+- Buttons are at least 44 pixels. Cards can't always be: on an iPhone 13 mini held upright they're about 48 pixels wide in Klondike and Golf, 41 in TriPeaks and 32 in Spider, because ten columns have to fit. Sideways, Spider's cards are about 45.
 
 ## Review evidence and open issues
-**23 December 2026, first version, on localhost in a desktop browser with emulated sizes (not real devices):**
-- Seen working: the start screen, deck designer and table at 375 × 812, 812 × 375 (table and start screen), 744 × 1133, 1133 × 744 (start screen and designer) and 1280 × 800.
-- Played with real clicks: dragging a card, tapping a card, turning three cards. Also checked: Finish, the win card, pausing, going back to the start, the pictures' credits and focus returning after them.
-- Losing the connection shows the message, and choosing the deck again recovers.
-- 16 automated tests pass (the rules and the picture checks).
+**23 December 2026, four games, new cards, own pictures and credits (local, not released), in a desktop browser with emulated sizes, not real devices:**
+- Seen: the home page at 375 × 629, 734 × 331, 744 × 1133 and 1133 × 744. All four games at 375 × 629 and 734 × 331 (iPhone 13 mini in Safari), and at 744 × 1133 and 1133 × 744 (iPad mini 6); Klondike at 1280 × 800.
+- Seen: the four parts of Make it yours, Photo credits, How to play, pausing, winning and running out of moves, mostly at phone size.
+- Played with a real click, and by script: a drag, dealing and undo from the keyboard, Spider refusing to deal, Esc, and the clock waiting while a panel is open.
+- Every card stayed on screen through a game of each kind at 375 × 629. No button smaller than 44 pixels at 734 × 331.
+- Own pictures: adding, a file that isn't a picture, keeping them after a reload, and removing one in use. A lost connection shows the message, and trying again works.
+- 26 automated tests pass.
 
-**23 December 2026, picture backs, table photos and music (local, not released), in a desktop browser with emulated sizes:**
-- Seen working: the deck designer at 375 × 812, 744 × 1133 and 1280 × 800; a game on a photo table at those sizes and 812 × 375; the Table and music panel at 375 × 812, 812 × 375 and 1280 × 800.
-- Checked by script: the three choices for the faces, a lost connection and a photo that won't load, going back to felt, and the clock waiting while the panel is open.
-- All five mixes play, with no distortion at the starting volume, and stop when switched off. Levels were measured, not judged by ear.
-- 17 automated tests pass.
+**Earlier the same day:** all five music mixes play without distortion at the starting volume. Levels were measured, not judged by ear.
 
 **Not checked yet:**
-- How the music sounds to a person, and on an iPhone or iPad speaker.
-- iPhone 13 mini, iPad mini 6 and MacBook Air in Safari.
+- iPhone 13 mini, iPad mini 6 and MacBook Air in Safari, including the safe areas around the notch.
+- How the music sounds to a person.
 - Playing offline and from the Home Screen: the test browser wouldn't start the offline support.
 - VoiceOver, larger text and Reduce Motion.
 - Every contrast pair measured.
