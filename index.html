@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BearCat Cards</title>
+  <meta name="description" content="Klondike solitaire with a standard deck, or one made from NASA and nature pictures.">
+  <meta name="theme-color" content="#2B6B5C">
+
+  <!-- Home Screen / full-screen app support -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BearCat Cards">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="solitaire.css">
+</head>
+<body>
+  <main id="start">
+    <div class="start-card">
+      <header>
+        <img class="logo" src="icons/icon-192.png" alt="">
+        <div>
+          <h1>BearCat <span>Cards</span></h1>
+          <p>Klondike solitaire</p>
+        </div>
+      </header>
+
+      <fieldset id="deck">
+        <legend>Your deck</legend>
+        <div class="seg">
+          <button type="button" data-deck="standard"><span aria-hidden="true">🃏</span> Standard<small>classic cards</small></button>
+          <button type="button" data-deck="nasa"><span aria-hidden="true">🚀</span> NASA<small>space &amp; Earth</small></button>
+          <button type="button" data-deck="zen"><span aria-hidden="true">🌿</span> Zen<small>calming nature</small></button>
+        </div>
+      </fieldset>
+
+      <div id="standard">
+        <div id="fan" class="fan" aria-hidden="true"></div>
+        <fieldset id="draw">
+          <legend>Turn over</legend>
+          <div class="seg two">
+            <button type="button" data-draw="1">1 card<small>easier</small></button>
+            <button type="button" data-draw="3">3 cards<small>harder</small></button>
+          </div>
+        </fieldset>
+      </div>
+
+      <div id="pictures">
+        <div id="thumbs" class="thumbs"></div>
+        <p id="thumbHint" class="hint">👆 Tap a picture to see who took it</p>
+        <p id="status" class="status"></p>
+      </div>
+      <p id="news" class="sr-only" role="status"></p>
+
+      <button type="button" id="playBtn" class="btn">Deal the cards</button>
+    </div>
+  </main>
+
+  <!-- A picture lifted off the start screen: the photo, and its credits on the back -->
+  <div id="spot" class="spot" hidden>
+    <div id="spotCard" class="spot-card" role="dialog" aria-modal="true" aria-label="Photo and credits">
+      <div class="spot-inner">
+        <div class="spot-face spot-photo"><img id="spotBg" class="spot-bg" alt="" aria-hidden="true"><img id="spotImg" alt=""></div>
+        <div class="spot-face spot-info" id="spotInfo"></div>
+      </div>
+    </div>
+    <button type="button" id="spotClose" class="spot-close" aria-label="Put it back">✕</button>
+  </div>
+
+  <script src="solitaire-engine.js"></script>
+  <script src="solitaire.js"></script>
+  <script src="pictures.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

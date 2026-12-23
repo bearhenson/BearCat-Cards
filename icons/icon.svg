@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <radialGradient id="g" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#3F9079"/><stop offset="1" stop-color="#1C4B41"/></radialGradient>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <!-- The bear's card, then the cat's -->
+  <g transform="translate(-22 0) rotate(-11 190 270)">
+    <rect x="88" y="128" width="204" height="284" rx="24" fill="#fff" stroke="#17332D" stroke-opacity=".25" stroke-width="4"/>
+    <g fill="#8A5A3C"><circle cx="136" cy="222" r="25"/><circle cx="244" cy="222" r="25"/><circle cx="190" cy="274" r="72"/></g>
+    <g fill="#D9A47E"><circle cx="136" cy="222" r="12"/><circle cx="244" cy="222" r="12"/><ellipse cx="190" cy="300" rx="34" ry="27"/></g>
+    <g fill="#2C2433"><circle cx="164" cy="262" r="8"/><circle cx="216" cy="262" r="8"/><ellipse cx="190" cy="288" rx="13" ry="9"/></g>
+    <path d="M176 306Q190 318 204 306" fill="none" stroke="#2C2433" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(20 0) rotate(11 322 270)">
+    <rect x="220" y="128" width="204" height="284" rx="24" fill="#fff" stroke="#17332D" stroke-opacity=".25" stroke-width="4"/>
+    <g fill="#F2A03D"><path d="M256 262L258 186L312 218Z"/><path d="M388 262L386 186L332 218Z"/><ellipse cx="322" cy="276" rx="74" ry="66"/></g>
+    <g fill="#FFD9B0"><path d="M268 226L269 204L290 217Z"/><path d="M376 226L375 204L354 217Z"/><ellipse cx="322" cy="302" rx="30" ry="22"/></g>
+    <g fill="#2C2433"><ellipse cx="295" cy="266" rx="7" ry="10"/><ellipse cx="349" cy="266" rx="7" ry="10"/><path d="M312 288H332L322 299Z"/></g>
+    <path d="M308 308Q316 315 322 305Q328 315 336 308M262 288L236 282M262 300L238 304M382 288L408 282M382 300L406 304" fill="none" stroke="#2C2433" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

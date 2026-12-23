@@ -1,6 +1,6 @@
 # 0001. Docs mastered in Notion, with the standard set kept current
 
-Date: {{DATE}} · Status: Accepted
+Date: 2026-12-23 · Status: Accepted
 
 ## Context
 Scott reads and edits every project's docs in Notion, and Claude sessions need to know how a project works and why without reading all the code.

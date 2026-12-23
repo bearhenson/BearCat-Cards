@@ -1,10 +1,11 @@
 # Decision records
 
-Short notes on the big choices in {{PROJECT_NAME}}: what we decided, why, and what it costs us. One file per decision, numbered in order. When a decision changes, write a new record that replaces the old one, and mark the old one "Replaced by" the new number rather than deleting it.
+Short notes on the big choices in BearCat Cards: what we decided, why, and what it costs us. One file per decision, numbered in order. When a decision changes, write a new record that replaces the old one, and mark the old one "Replaced by" the new number rather than deleting it.
 
 | No. | Decision | Status |
 | --- | --- | --- |
 | 0001 | `0001-docs-in-notion.md`: the docs are mastered in Notion and the standard set is kept current | Accepted |
+| 0002 | `0002-cards-from-photo-match.md`: solitaire and the picture picking are copied from Photo Match | Accepted |
 
 ## Writing a new one
 

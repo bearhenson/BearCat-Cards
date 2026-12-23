@@ -1,15 +1,24 @@
-# {{PROJECT_NAME}}: shared instructions for Codex and Claude
+# BearCat Cards: shared instructions for Codex and Claude
 
 ## What this is
-{{ONE_LINE}}
+A home for card games in the browser, starting with Klondike solitaire. It plays with a standard deck, or one made from NASA's space pictures or Unsplash's calming nature photos. Scott plans many more card games here.
 
 ## Hard constraints
-- (Rules every change must follow: tools, dependencies, platforms, privacy.)
+- Plain HTML, CSS and JavaScript: no build step, framework or packages.
+- Every NASA and Unsplash picture keeps its credit and links, and Unsplash links keep their referral tags.
+- Bump the version in `sw.js` with every change to the app's files, and list new files there.
+- `solitaire-engine.js`, `solitaire.js`, `solitaire.css` and `pictures.js` came from Photo Match. When you fix something in them, check whether Photo Match needs the same fix, and tell Scott (decision 0002).
 - **No secrets in any file.** Keys and tokens come from the environment or a secret store, never from the repo.
 - **Keep `README.md` current.** Every change that adds, removes or changes a feature also updates the Features list in `README.md`, in the same commit.
 
 ## Map
-- (The main files and folders, one line each.)
+- `index.html`, `styles.css`, `app.js`: the start screen
+- `pictures.js`: picks the NASA and Zen pictures and writes their credits; any game can use it
+- `solitaire-engine.js`: Klondike's rules, with no screen
+- `solitaire.js`, `solitaire.css`: the cards, the deck designer and the table
+- `sw.js`, `manifest.webmanifest`, `icons/`: offline support and the Home Screen app
+- `tests/`: run with `node --test`
+- To try it: `python3 -m http.server 8002`, then http://localhost:8002
 
 ## Design, usability and accessibility
 Follow Scott's shared standard: master Notion Project Docs, Project **All projects**, Path **DESIGN-STANDARD.md** ([master page](https://app.notion.com/p/43cf3e505ea381c89983da87c3dcc117)); the Mac mirror is `~/Projects/DESIGN-STANDARD.md`. Read it before interface work, including in cloud sessions. If access is unavailable, report that limitation and apply the expectations below.
@@ -24,7 +33,7 @@ At project creation, fill in `DESIGN.md` with actual users, personality, key flo
 3. Commit with a clear message and open a pull request.
 
 ## Docs live in Notion
-Notion is the master copy of every Markdown file in this project: README, CLAUDE.md, ROADMAP, `docs/` and any other `.md` file. Scott reads and edits them in his **Claude Projects › Project Docs** database in Notion (data source `collection://438f3e50-5ea3-81b5-bf59-000bbbfe8aa9`): one page per file, with **Project** set to **{{PROJECT_NAME}}** and **Path** set to the file's path in this repo.
+Notion is the master copy of every Markdown file in this project: README, CLAUDE.md, ROADMAP, `docs/` and any other `.md` file. Scott reads and edits them in his **Claude Projects › Project Docs** database in Notion (data source `collection://438f3e50-5ea3-81b5-bf59-000bbbfe8aa9`): one page per file, with **Project** set to **BearCat Cards** and **Path** set to the file's path in this repo.
 - **Start of a session that changes this project:** bring in Scott's Notion edits first. Query Project Docs for this project and update any file whose page changed since the file's last commit.
 - **New Markdown file** (a ROADMAP, a plan, notes, anything `.md`): create its Project Docs page first, then write the file to match it. A new `.md` file isn't done until its page exists, and it's never committed without one.
 - **Changed Markdown file:** update its Notion page before you commit, then commit the file with the work. Never commit a doc change that isn't in Notion.
@@ -41,7 +50,7 @@ Before every commit, review all applicable docs against the work: README, CLAUDE
 Before handoff, follow `~/Projects/.notion-sync/SYNC.md`: query Project Docs again, resolve the sync plan, and verify the intended commit reached the GitHub branch under the project's review rules. Report Notion/Mac sync status, the branch and commit, whether its PR is merged, and any unavailable source or pending sync. A local commit or matching sync snapshot alone does not prove GitHub is current. If Notion is unavailable, leave affected doc changes uncommitted and report the blocker. This is a session workflow; no background sync is implied.
 
 ## Hosting
-**This project:** {{HOSTING}}
+**This project:** Not on the web yet; it runs locally. It fits Tier 0 (GitHub Pages from `main`), which needs the repo made public first. That's Scott's call.
 
 Scott's hosting strategy applies (Notion: Project Docs › Notion Claude Projects › `docs/HOSTING.md`). When this project needs something its host can't do, pick the lowest tier that works:
 1. Everything happens in the browser: GitHub Pages (Tier 0).
