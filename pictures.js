@@ -112,7 +112,7 @@
       title: str(p.title) || "Untitled", name: str(p.name) || (nasa ? "NASA" : "Unsplash"),
       page: p.page, profile: p.profile, via: str(p.via) || "NASA",
       about: nasa ? str(p.about) : "", wiki: nasa ? str(p.wiki) : "",
-      location: checkLocation(p.location), cat,
+      location: checkLocation(p.location), cat, w: p.w, h: p.h,
     };
   }
 
@@ -212,6 +212,21 @@
     return chosen;
   }
 
+  // ---------- Photos to lay the cards on ----------
+  /** One photo from each kind of Zen scenery, and five from NASA on Unsplash.
+   *  Very wide or tall ones are left out: they'd blur when they fill a screen. */
+  async function tablePhotos() {
+    const fits = (p) => p.source === "unsplash" && p.w / p.h > 0.6 && p.w / p.h < 1.9;
+    const [zen, space] = (await Promise.all([getPool("zen"), getPool("nasa")])).map((pool) => shuffle(pool.filter(fits)));
+    const kinds = new Map(zen.map((p) => [p.cat.slug, p]));
+    return [...kinds.values(), ...space.slice(0, 5)];
+  }
+
+  /** An Unsplash photo no larger than `size` pixels on its longer side. */
+  function sized(p, size) {
+    return `${p.raw}${p.raw.includes("?") ? "&" : "?"}w=${size}&h=${size}&fit=max&q=80&auto=format`;
+  }
+
   // ---------- Credits (Unsplash and NASA ask for these) ----------
   function link(text, href) {
     const a = document.createElement("a");
@@ -239,7 +254,7 @@
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
   }
 
-  const api = { SIZE: MAX_PHOTOS, loadSet, getPool, link, withUTM, creditLine, mapsURL };
+  const api = { SIZE: MAX_PHOTOS, loadSet, getPool, tablePhotos, sized, checkPhoto, link, withUTM, creditLine, mapsURL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.Pictures = api;
 })();

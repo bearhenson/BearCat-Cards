@@ -133,7 +133,8 @@
   class Deck {
     constructor(photos) {
       this.photos = photos;
-      this.style = load("style") === "every" ? "every" : "court"; // court: jacks, queens and kings only
+      // Pictures on the faces too: none, the court cards (jacks, queens and kings) or every card.
+      this.style = ["court", "every"].includes(load("faces")) ? load("faces") : "none";
       this.back = 0; // the picture on the backs
       this.mix();
     }
@@ -147,7 +148,7 @@
       [...court, ...rest].forEach((card, i) => { this.on[card] = order[i % order.length]; });
     }
 
-    hasPhoto(card) { return this.photos.length > 0 && (this.style === "every" || rankOf(card) > 10); }
+    hasPhoto(card) { return this.photos.length > 0 && (this.style === "every" || (this.style === "court" && rankOf(card) > 10)); }
 
     /** Puts the next picture on a card. */
     change(card) { this.on[card] = (this.on[card] + 1) % this.photos.length; }
@@ -262,6 +263,7 @@
         const b = button("sol-back-pick", "", () => {
           deck.back = i;
           backs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          showCards();
         });
         b.append(make("div", "sol-back", picture(photo.src)));
         b.setAttribute("aria-label", `Card back: ${photo.title || `picture ${i + 1}`}`);
@@ -269,10 +271,21 @@
         backs.append(b);
       });
 
-      // The cards with pictures on. Tap one to change its picture.
+      // The cards with pictures on. Tap one to change its picture. With classic
+      // faces there are none to change, so a few sample cards show the deck.
       const cards = make("div", "sol-cards");
+      const about = make("p");
+      const mix = button("sol-btn small", "🔀 Mix", () => { deck.mix(); showCards(); });
       const showCards = () => {
+        const sample = deck.style === "none";
         cards.replaceChildren();
+        cards.classList.toggle("sample", sample);
+        about.textContent = sample ? "How your deck will look" : "Tap a card to change its picture";
+        mix.hidden = sample;
+        if (sample) {
+          cards.append(...[deck.backFace(), ...[0, 25, 37, 49, 22].map((card) => deck.face(card))]
+            .map((side) => make("div", "sol-card-pick", side)));
+        }
         cards.classList.toggle("every", deck.style === "every");
         for (let card = 0; card < 52; card++) {
           if (!deck.hasPhoto(card)) continue;
@@ -302,11 +315,11 @@
       title.tabIndex = -1;
       d.append(make("div", "sol-designer-card",
         make("div", "sol-options",
-          make("header", "", title, make("p", "", "Your 12 pictures, on a real deck of cards.")),
+          make("header", "", title, make("p", "", "Pick a picture for the backs of your cards.")),
           make("section", "", make("h3", "", "Card backs"), backs),
-          choice("Pictures on", [["court", "Picture cards", "jacks, queens, kings"], ["every", "Every card", "all 52"]], deck.style, (v) => {
+          choice("Pictures on the faces too?", [["none", "No", "classic faces"], ["court", "J, Q, K", "picture cards"], ["every", "Every card", "all 52"]], deck.style, (v) => {
             deck.style = v;
-            save("style", v);
+            save("faces", v);
             showCards();
           }),
           ...(playing ? [] : [choice("Turn over", [[1, "1 card", "easier"], [3, "3 cards", "harder"]], this.draw, (v) => {
@@ -315,8 +328,7 @@
           })]),
           go),
         make("div", "sol-preview",
-          make("div", "sol-preview-head", make("p", "", "Tap a card to change its picture"),
-            button("sol-btn small", "🔀 Mix", () => { deck.mix(); showCards(); })),
+          make("div", "sol-preview-head", about, mix),
           cards,
           ...(credits.length ? [make("details", "sol-credits", make("summary", "", "Who took these pictures"),
             make("ul", "", ...credits.map((p) => make("li", "", p.credit))))] : [])),
@@ -808,7 +820,7 @@
 
     keepTime() {
       const running = this.game && this.game.moves > 0 && !this.game.won
-        && !this.table.hidden && this.sheet.hidden && document.visibilityState === "visible";
+        && !this.table.hidden && this.sheet.hidden && !this.away && document.visibilityState === "visible";
       if (this.since) { this.elapsed += Date.now() - this.since; this.since = 0; }
       if (running) this.since = Date.now();
       this.showTime();
@@ -829,6 +841,8 @@
     /** Cards turned over at a time, 1 or 3, remembered on this device. */
     get draw() { return load("draw") === "3" ? 3 : 1; },
     set draw(n) { save("draw", String(n)); },
+    /** Stops the clock while the page shows something over the table. */
+    set away(is) { if (visit) { visit.away = is; visit.keepTime(); } },
     /** The front of a standard card (0 to 51), to show off the deck. */
     standardFace: (card) => new Deck([]).face(card),
     /** For automated testing only. */

@@ -10,5 +10,4 @@ Ideas, not promises. Scott picks what's next.
 
 ## Left out of the first version
 - Your own photos on the cards, as in Photo Match.
-- Photo Match's calming sounds.
 - Saving a game in progress, so it's still there after leaving the table.

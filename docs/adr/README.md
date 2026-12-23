@@ -6,6 +6,7 @@ Short notes on the big choices in BearCat Cards: what we decided, why, and what 
 | --- | --- | --- |
 | 0001 | `0001-docs-in-notion.md`: the docs are mastered in Notion and the standard set is kept current | Accepted |
 | 0002 | `0002-cards-from-photo-match.md`: solitaire and the picture picking are copied from Photo Match | Accepted |
+| 0003 | `0003-music-from-rattle-and-pale-blue.md`: the background music is copied from Rattle and Pale Blue · Web | Accepted |
 
 ## Writing a new one
 

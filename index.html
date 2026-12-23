@@ -57,6 +57,11 @@
       </div>
       <p id="news" class="sr-only" role="status"></p>
 
+      <button type="button" id="roomBtn" class="room-btn" aria-haspopup="dialog">
+        <span aria-hidden="true">🎨</span>
+        <span>Table and music<small id="roomNow"></small></span>
+      </button>
+
       <button type="button" id="playBtn" class="btn">Deal the cards</button>
     </div>
   </main>
@@ -72,9 +77,31 @@
     <button type="button" id="spotClose" class="spot-close" aria-label="Put it back">✕</button>
   </div>
 
+  <!-- What the cards are laid on, and what's playing. Opens over the start screen or a game -->
+  <dialog id="room" class="room" aria-labelledby="roomTitle">
+    <header class="room-head">
+      <h2 id="roomTitle">Table and music</h2>
+      <button type="button" id="roomClose" class="room-close" aria-label="Done">✕</button>
+    </header>
+    <div class="room-body">
+      <div class="room-row">
+        <h3 id="tablesTitle">Table</h3>
+        <button type="button" id="tablesMore" class="room-more">🔀 More photos</button>
+      </div>
+      <div id="tables" class="tables" role="group" aria-labelledby="tablesTitle"></div>
+      <p id="tableNote" class="table-note" role="status"></p>
+      <h3 id="mixesTitle">Music</h3>
+      <div id="mixes" class="mixes" role="group" aria-labelledby="mixesTitle"></div>
+      <label class="volume">Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+    </div>
+  </dialog>
+
   <script src="solitaire-engine.js"></script>
   <script src="solitaire.js"></script>
   <script src="pictures.js"></script>
+  <script src="jazz.js"></script>
+  <script src="music.js"></script>
+  <script src="ambience.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -167,6 +167,7 @@
     Solitaire.open({
       photos: set.map(({ src, photo }) => ({ src, title: photo.title, credit: creditLine(photo) })),
       theme: name,
+      tools: [Ambience.button("sol-round")],
       closeLabel: "Back to start",
       onClose() {
         start.inert = false;

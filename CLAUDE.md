@@ -7,7 +7,7 @@ A home for card games in the browser, starting with Klondike solitaire. It plays
 - Plain HTML, CSS and JavaScript: no build step, framework or packages.
 - Every NASA and Unsplash picture keeps its credit and links, and Unsplash links keep their referral tags.
 - Bump the version in `sw.js` with every change to the app's files, and list new files there.
-- `solitaire-engine.js`, `solitaire.js`, `solitaire.css` and `pictures.js` came from Photo Match. When you fix something in them, check whether Photo Match needs the same fix, and tell Scott (decision 0002).
+- `solitaire-engine.js`, `solitaire.js`, `solitaire.css` and `pictures.js` came from Photo Match. When you fix something in them, check whether Photo Match needs the same fix, and tell Scott (decision 0002). The same goes for `jazz.js` (from Rattle) and `zen-sound.js` (from Pale Blue · Web), decision 0003.
 - **No secrets in any file.** Keys and tokens come from the environment or a secret store, never from the repo.
 - **Keep `README.md` current.** Every change that adds, removes or changes a feature also updates the Features list in `README.md`, in the same commit.
 
@@ -16,6 +16,8 @@ A home for card games in the browser, starting with Klondike solitaire. It plays
 - `pictures.js`: picks the NASA and Zen pictures and writes their credits; any game can use it
 - `solitaire-engine.js`: Klondike's rules, with no screen
 - `solitaire.js`, `solitaire.css`: the cards, the deck designer and the table
+- `ambience.js`: the Table and music panel; any game can use it
+- `music.js`, `jazz.js`, `zen-sound.js`: the background music, made live with no sound files
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and the Home Screen app
 - `tests/`: run with `node --test`
 - To try it: `python3 -m http.server 8002`, then http://localhost:8002

@@ -2,7 +2,7 @@
 // Online, every file comes fresh from the site (so an update shows up straight
 // away, and old and new files are never mixed); a copy is kept, and used when
 // there's no connection or the network is very slow.
-const CACHE = "bearcat-cards-v1";
+const CACHE = "bearcat-cards-v2";
 const FILES = [
   "./",
   "index.html",
@@ -12,6 +12,10 @@ const FILES = [
   "solitaire-engine.js",
   "solitaire.js",
   "pictures.js",
+  "jazz.js",
+  "zen-sound.js",
+  "music.js",
+  "ambience.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
