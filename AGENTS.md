@@ -1,0 +1,1 @@
+Read and follow CLAUDE.md for this project's shared instructions, design standard and Notion workflow. Review DESIGN.md before interface work. Scott uses one assistant at a time; preserve unfinished work and record evidence and remaining checks at handoff.
