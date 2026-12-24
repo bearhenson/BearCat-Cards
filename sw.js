@@ -2,7 +2,7 @@
 // Every file comes from one saved set, so old and new files are never mixed.
 // A new version number below makes the browser save a whole new set in the
 // background; the game uses it from the next time it's opened.
-const CACHE = "bearcat-cards-v8";
+const CACHE = "bearcat-cards-v9";
 const FILES = [
   "./",
   "index.html",

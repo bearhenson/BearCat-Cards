@@ -75,7 +75,11 @@ header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
 .sol-card.up .sol-inner { transform: none; }
 .sol-card .sol-face, .sol-card .sol-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .sol-card .sol-back { transform: rotateY(180deg); }
-.still .sol-card, .still .sol-inner { transition: none; }
+/* Safari lets a turned card's corners show through its back, so a face-down
+   front isn't drawn at all. It comes and goes when the card is edge-on. */
+.sol-card .sol-face { visibility: hidden; transition: visibility 0s 0.09s; }
+.sol-card.up .sol-face { visibility: visible; }
+.still .sol-card, .still .sol-inner, .still .sol-face { transition: none; }
 .sol-card.held { transition: none; cursor: grabbing; }
 .sol-card.held .sol-face { box-shadow: 0 0 0 0.5px rgba(30, 20, 40, 0.35), 0 10px 22px rgba(10, 10, 30, 0.45); }
 /* Under a pile: no shadow, or a whole stack of them would add up to black */
