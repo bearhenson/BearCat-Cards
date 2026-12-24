@@ -31,7 +31,7 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 ## Review evidence and open issues
 **24 December 2026, face-down cards showing through:**
 - Scott saw it on an iPad mini 6. The front of a face-down card is now not drawn at all, instead of relying on Safari to hide it.
-- Checked in the Mac's Safari engine at 744 × 1133: just after the deal, no face-down card in any of the eight games had its front drawn, and no face-up card was missing its front. Not yet checked on an iPad.
+- Checked in the Mac's Safari engine at 744 × 1133: just after the deal, no face-down card in any of the eight games had its front drawn, and no face-up card was missing its front. Scott then played a whole game with the fix and confirmed it looks right.
 
 **23 December 2026, released at https://bearhenson.github.io/BearCat-Cards/, in a desktop browser with an emulated size, not a real device:**
 - Every app file on the site matched the merged one. The home page was seen at 375 × 629, all eight games dealt their cards with no errors, and the photo list loaded.
