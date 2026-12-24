@@ -2,6 +2,8 @@
 
 Eight card games for the browser, four of solitaire and four against the computer, with beautiful photos on the cards and the table, and jazzy, calming music.
 
+**Play it:** https://bearhenson.github.io/BearCat-Cards/
+
 ## Features
 - **Four games on your own**, chosen from pictures on the home page:
   - **Klondike**: turn over 1 card (easier) or 3 (harder), with a Finish button once the rest plays itself.

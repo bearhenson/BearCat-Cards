@@ -5,6 +5,7 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 ## 2026-12-23
 
 ### Added
+- BearCat Cards is on the web, at https://bearhenson.github.io/BearCat-Cards/.
 - Cribbage against Binx the bearcat, with a pegging board, hints and illustrated instructions.
 - My pictures keeps every photo you choose for the backs or the table, from Unsplash, NASA or your own library, to use again.
 - Card sounds for shuffling, dealing, turning and moving cards, with an on and off switch.

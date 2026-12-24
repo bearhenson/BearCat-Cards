@@ -61,7 +61,7 @@ Before every commit, review all applicable docs against the work: README, CLAUDE
 Before handoff, follow `~/Projects/.notion-sync/SYNC.md`: query Project Docs again, resolve the sync plan, and verify the intended commit reached the GitHub branch under the project's review rules. Report Notion/Mac sync status, the branch and commit, whether its PR is merged, and any unavailable source or pending sync. A local commit or matching sync snapshot alone does not prove GitHub is current. If Notion is unavailable, leave affected doc changes uncommitted and report the blocker. This is a session workflow; no background sync is implied.
 
 ## Hosting
-**This project:** Not on the web yet; it runs locally. It fits Tier 0 (GitHub Pages from `main`), which needs the repo made public first. That's Scott's call.
+**This project:** Tier 0: an installable web app on GitHub Pages, served from the public repo `bearhenson/BearCat-Cards` (branch `main`, root folder), live at https://bearhenson.github.io/BearCat-Cards/ since 23 December 2026. Everything in the repo is public, and merging to `main` puts it live.
 
 Scott's hosting strategy applies (Notion: Project Docs › Notion Claude Projects › `docs/HOSTING.md`). When this project needs something its host can't do, pick the lowest tier that works:
 1. Everything happens in the browser: GitHub Pages (Tier 0).
