@@ -1,0 +1,93 @@
+/* The games against the computer (versus.js), on top of solitaire.css */
+.sol-card { transform-origin: 0 0; }
+.vs-felt .sol-card { cursor: default; }
+.vs-felt .sol-card.tap { cursor: pointer; }
+.vs-felt .sol-card.off { opacity: 0; pointer-events: none; transition: transform 0.35s ease-in, opacity 0.35s ease-in; }
+.vs-felt .sol-card.held { opacity: 1; }
+.sol-card.dim .sol-face::before { content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(38, 32, 52, 0.42); }
+/* Matched cards are pale gold; the card just picked up has a ring */
+.sol-card.meld .sol-face { background: linear-gradient(160deg, #FFF6D8, #FBE3A0); }
+.sol-card.fresh .sol-face { box-shadow: 0 0 0 3px #7FD6F5, 0 2px 6px rgba(10, 10, 30, 0.4); }
+.sol-card.lit .sol-face, .sol-card.lit .sol-back { box-shadow: 0 0 0 4px var(--gold), 0 0 18px var(--gold); }
+
+/* A computer player */
+.vs-plate { --a: 44px; position: absolute; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; line-height: 1.15; pointer-events: none; }
+.roomy .vs-plate { --a: 66px; }
+.vs-portrait { flex: none; width: var(--a); height: var(--a); border-radius: 50%; overflow: hidden; border: 2px solid var(--gold); background: #fff; box-shadow: 0 2px 8px rgba(8, 12, 20, 0.45); }
+.vs-portrait svg { display: block; width: 100%; height: 100%; }
+.vs-plate.now .vs-portrait { box-shadow: 0 0 0 4px rgba(237, 185, 74, 0.55), 0 0 16px var(--gold); }
+.vs-plate b, .vs-note { padding: 0 7px; text-shadow: 0 1px 3px rgba(8, 12, 20, 0.7); white-space: nowrap; }
+.vs-plate b { font-size: 0.95rem; }
+.vs-note { font-size: 0.8rem; font-weight: 600; }
+.vs-note:empty { display: none; }
+.vs-note i { margin-left: 4px; padding: 0 6px; border-radius: 99px; background: #FFFBF2; color: #A31D3B; font-style: normal; font-weight: 800; text-shadow: none; }
+.roomy .vs-plate b { font-size: 1.1rem; }
+.roomy .vs-note { font-size: 0.95rem; }
+
+/* What to do now */
+.vs-prompt { position: absolute; z-index: 65; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1rem; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 3px rgba(8, 12, 20, 0.6); pointer-events: none; text-wrap: balance; }
+.vs-prompt.loud { color: #FFE3A3; }
+.roomy .vs-prompt { font-size: 1.2rem; }
+.vs-actions { position: absolute; z-index: 300; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 8px; pointer-events: none; }
+.vs-btn { min-width: 76px; min-height: 48px; padding: 0 16px; border: none; border-radius: 99px; background: #FFFBF2; color: var(--ink); font-weight: 800; cursor: pointer; pointer-events: auto; box-shadow: 0 3px 0 rgba(8, 12, 20, 0.35); }
+.vs-btn.main { background: var(--gold); color: #33230A; }
+.vs-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(8, 12, 20, 0.35); }
+.roomy .vs-btn { min-width: 110px; min-height: 54px; font-size: 1.1rem; }
+.vs-btn.chip { --chip: #2D3F7F; width: 64px; min-width: 0; height: 64px; padding: 0; border-radius: 50%; border: 6px dashed #FFFBF2; background: radial-gradient(circle, #FFFBF2 0 50%, var(--chip) 52%); background-origin: border-box; background-clip: border-box; color: var(--ink); font-size: 1.05rem; }
+.vs-btn.chip.c20 { --chip: #23705B; }
+.vs-btn.chip.c50 { --chip: #B8501A; }
+.vs-btn.chip.c100 { --chip: #B82A45; }
+.side .vs-btn.chip { width: 54px; height: 54px; min-height: 0; border-width: 5px; font-size: 0.95rem; }
+.vs-tag { position: absolute; left: 0; top: 0; z-index: 120; min-width: 40px; padding: 3px 12px; border-radius: 99px; background: rgba(20, 14, 30, 0.92); color: #fff; font-weight: 800; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vs-tag.now { box-shadow: 0 0 0 2px var(--gold); }
+.vs-tag.good { background: var(--gold); color: #33230A; }
+
+/* The cribbage board */
+.vs-board { position: absolute; border-radius: 14px; background: linear-gradient(175deg, #C68B52, #94592C); box-shadow: 0 3px 10px rgba(8, 12, 20, 0.45), inset 0 1px 0 rgba(255, 240, 210, 0.45); }
+.vs-board svg { display: block; width: 100%; height: 100%; }
+.vs-board circle { fill: rgba(45, 20, 5, 0.62); }
+.vs-board .end circle { fill: none; stroke: #FFE3A3; stroke-width: 2; }
+.peg { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 2px 3px rgba(20, 8, 0, 0.6); transition: transform 0.7s cubic-bezier(.4, 0, .2, 1); }
+.peg.p0 { background: #C4203F; }
+.peg.p1 { background: #1F5FA8; border-radius: 3px; }
+.peg.back { opacity: 0.75; }
+.still .peg { transition: none; }
+.vs-counted { display: flex; align-items: center; gap: 10px; }
+.vs-counted .vs-cards { flex: none; flex-wrap: nowrap; }
+.sol-sheet .vs-counted p { margin: 0; font-size: 0.85rem; line-height: 1.3; }
+
+/* A photo can be any color: give the words something to stand on */
+.photo-table .vs-prompt span:not(:empty) { padding: 5px 14px; border-radius: 14px; background: rgba(12, 14, 26, 0.72); }
+.photo-table .vs-plate b, .photo-table .vs-note:not(:empty) { background: rgba(12, 14, 26, 0.72); }
+.photo-table .vs-plate b { border-radius: 9px; }
+.photo-table .vs-note { border-radius: 9px; }
+
+/* Results */
+.vs-shown { margin-bottom: 12px; text-align: left; }
+.vs-shown h3 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; font-size: 1rem; }
+.vs-shown h3 small { color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; }
+.vs-cards { --w: 30px; display: flex; flex-wrap: wrap; gap: 4px 7px; }
+.vs-group { display: flex; padding: 2px; border-radius: 6px; }
+.vs-group.meld { background: var(--gold); }
+.vs-group.laid { background: #8CC4B5; }
+.vs-group .sample + .sample { margin-left: -5px; }
+.vs-scores { width: 100%; margin-bottom: 18px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vs-scores th, .vs-scores td { padding: 7px 10px; text-align: right; }
+.vs-scores th:first-child { text-align: left; }
+.vs-scores thead th { color: var(--ink-soft); font-size: 0.8rem; font-weight: 600; }
+.vs-scores tbody tr + tr { border-top: 1px solid var(--line); }
+.vs-scores td { font-size: 1.1rem; font-weight: 700; }
+.vs-scores .me { background: var(--sand); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .vs-scores { margin-bottom: 0; }
+  .vs-scores th, .vs-scores td { padding: 4px 10px; }
+  .vs-shown { margin-bottom: 8px; }
+  .vs-shown h3 { margin-bottom: 2px; font-size: 0.9rem; }
+  .vs-shown h3 small { font-size: 0.8rem; }
+  .vs-cards { --w: 24px; }
+  .vs-group .sample + .sample { margin-left: -4px; }
+  .vs-shown + .sol-results { margin-bottom: 0; }
+  .vs-shown + .sol-results > div { padding: 4px; }
+  .vs-shown + .sol-results b { font-size: 1.15rem; }
+  .solitaire .sol-sheet h2 { margin-bottom: 10px; font-size: 1.6rem; }
+}

@@ -6,9 +6,9 @@ Ideas, not promises. Scott picks what's next.
 - Put it on the web: make the repo public and turn on GitHub Pages, so it installs to the Home Screen.
 
 ## More card games
-- Scott plans many different card games here. Which one comes after Klondike is open. The second game is the time to add a game picker to the start screen.
+- Here so far: Klondike, TriPeaks, Golf and Spider on your own, and Gin Rummy, Blackjack, Cribbage and Hearts against the computer. Another solitaire game needs its rules and an entry in `games.js`.
 
-## Left out of the first version
-- Your own photos on the cards, as in Photo Match.
-- Photo Match's calming sounds.
-- Saving a game in progress, so it's still there after leaving the table.
+## Left out so far
+- Saving a game in progress, so it's still there after leaving the table, Blackjack chips included.
+- Easier and harder computer players.
+- Best scores and winning streaks.

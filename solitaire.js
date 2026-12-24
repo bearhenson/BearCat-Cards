@@ -1,351 +1,41 @@
-/* A solitaire table that plays with a standard deck, or one made from
-   pictures. The rules live in solitaire-engine.js; this file is the cards,
-   the deck designer, the table and its taps and drags. It started as Photo
-   Match's solitaire, which plays with pictures only. It knows nothing about
-   the page it's on: load solitaire.css, solitaire-engine.js and this file.
+/* Solitaire of every kind, on the shared table (table.js): dealing, taps,
+   drags, hints, undo, the clock and winning. The rules come from an engine, and
+   each game's layout and words from games.js. It started as Photo Match's
+   solitaire.
 
-     Solitaire.open({
-       photos: [{ src, title, credit }],  // credit: text or a node, optional;
-                                          // no photos means a standard deck
-       theme: "nasa",       // a table colour in solitaire.css, optional
-       tools: [button],     // extra buttons for the top bar, optional
-       closeLabel: "Back to start",
-       onClose() {},
-     });
+     Solitaire.open({ game: "spider", onClose() {} });
 */
 (() => {
   "use strict";
 
-  const { suitOf, rankOf, isRed, nameOf } = Klondike;
-  const LETTERS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-  const COLUMNS = 7;
+  const { nameOf } = Klondike;
+  const { make, icon, button } = UI;
+  const { calm, wait } = Table;
+  const { spots } = Games;
   const DRAG_FROM = 6;       // px a finger moves before a tap becomes a drag
-  const HINT_TIME = 1800;    // ms a hint stays lit
   const FINISH_STEP = 110;   // ms between cards when the game finishes itself
-  const SHAPE = 1.4;         // a card's height for its width
 
-  const SUIT_PATHS = [
-    "M50 4C62 26 94 42 94 66a22 22 0 0 1-37 16c1 6 4 11 9 14H34c5-3 8-8 9-14A22 22 0 0 1 6 66C6 42 38 26 50 4Z",
-    "M50 94C22 70 5 54 5 32A24 24 0 0 1 50 21 24 24 0 0 1 95 32C95 54 78 70 50 94Z",
-    "M50 4a22 22 0 0 1 19 33 22 22 0 1 1-12 38c1 9 4 16 9 21H34c5-5 8-12 9-21A22 22 0 1 1 31 37 22 22 0 0 1 50 4Z",
-    "M50 3C60 22 72 36 87 50 72 64 60 78 50 97 40 78 28 64 13 50 28 36 40 22 50 3Z",
-  ];
-
-  // Where the suit marks go on the number cards: [across, down] in percent.
-  const L = 27, M = 50, R = 73;
-  const PIPS = {
-    1: [[M, 50]],
-    2: [[M, 16], [M, 84]],
-    3: [[M, 16], [M, 50], [M, 84]],
-    4: [[L, 16], [R, 16], [L, 84], [R, 84]],
-    5: [[L, 16], [R, 16], [M, 50], [L, 84], [R, 84]],
-    6: [[L, 16], [R, 16], [L, 50], [R, 50], [L, 84], [R, 84]],
-    7: [[L, 16], [R, 16], [M, 33], [L, 50], [R, 50], [L, 84], [R, 84]],
-    8: [[L, 16], [R, 16], [M, 33], [L, 50], [R, 50], [M, 67], [L, 84], [R, 84]],
-    9: [[L, 14], [R, 14], [L, 38], [R, 38], [M, 50], [L, 62], [R, 62], [L, 86], [R, 86]],
-    10: [[L, 14], [R, 14], [M, 26], [L, 38], [R, 38], [L, 62], [R, 62], [M, 74], [L, 86], [R, 86]],
-  };
-
-  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  function load(key) { try { return localStorage.getItem("solitaire-" + key); } catch { return null; } }
-  function save(key, value) { try { localStorage.setItem("solitaire-" + key, value); } catch { /* private mode etc. */ } }
-
-  function make(tag, cls, ...content) {
-    const el = document.createElement(tag);
-    if (cls) el.className = cls;
-    el.append(...content);
-    return el;
-  }
-  function button(cls, label, onClick) {
-    const b = make("button", cls, label);
-    b.type = "button";
-    b.addEventListener("click", onClick);
-    return b;
-  }
-  function suitMark(suit, cls = "") {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("class", `sol-suit ${cls}`);
-    svg.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", SUIT_PATHS[suit]);
-    svg.append(path);
-    return svg;
-  }
-  function picture(src) {
-    const img = make("img");
-    img.referrerPolicy = "no-referrer";
-    img.draggable = false;
-    img.alt = "";
-    img.src = src;
-    return img;
-  }
-  // The kings, queens and jacks of a standard deck: half a figure, drawn twice
-  // so it reads either way up. Each suit has its own robe.
-  const ROBES = ["#2F3E7E", "#C22746", "#23705C", "#D4622A"];
-  const SKIN = "#F6D3B3", GOLD = "#F2B632", INK = "#2C2433";
-  const FIGURES = {
-    11: (robe) => `<path d="M30 17Q26 33 32 37H58Q64 33 60 17Z" fill="#8A4B2A"/>
-      <ellipse cx="45" cy="24" rx="11.5" ry="13" fill="${SKIN}"/>
-      <path d="M33.5 20Q45 13 56.5 20V17H33.5Z" fill="#8A4B2A"/>
-      <path d="M29 16Q30 4 47 5Q62 6 61 16Z" fill="${robe}"/><path d="M28 14H62V18.5H28Z" fill="${GOLD}"/>
-      <path d="M57 13Q58 1 70 1Q70 10 60 14Z" fill="#fff" stroke="${INK}" stroke-width=".8"/>`,
-    12: (robe) => `<path d="M45 8Q24 8 26 28Q22 38 29 42H61Q68 38 64 28Q66 8 45 8Z" fill="#E0A03C"/>
-      <ellipse cx="45" cy="25" rx="11" ry="13" fill="${SKIN}"/>
-      <path d="M33 22Q36 12 45 15Q54 12 57 22Q60 8 45 9Q30 8 33 22Z" fill="#E0A03C"/>
-      <path d="M32 12L30 3L38 7L45 1L52 7L60 3L58 12Q45 8 32 12Z" fill="${GOLD}" stroke="${INK}" stroke-width=".8"/>
-      <circle cx="45" cy="6.5" r="1.7" fill="${robe}"/>`,
-    13: (robe) => `<path d="M31 14Q26 34 33 38H57Q64 34 59 14Z" fill="#6B4A3A"/>
-      <ellipse cx="45" cy="23" rx="12" ry="13" fill="${SKIN}"/>
-      <path d="M33 24Q36 28 45 27Q54 28 57 24Q59 40 45 44Q31 40 33 24Z" fill="#6B4A3A"/>
-      <path d="M41.5 31Q45 33.5 48.5 31" fill="none" stroke="${SKIN}" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M30 15V2L37.5 8L45 0L52.5 8L60 2V15Z" fill="${GOLD}" stroke="${INK}" stroke-width=".8"/>
-      <path d="M30 12H60V15.5H30Z" fill="${robe}"/>`,
-  };
-  function courtArt(card) {
-    const suit = suitOf(card), rank = rankOf(card), robe = ROBES[suit];
-    const half = `<path d="M6 50Q8 37 32 34L45 42L58 34Q82 37 84 50Z" fill="${robe}"/>
-      <path d="M32 34L45 50L58 34L63 36L51 50H39L27 36Z" fill="${GOLD}"/>
-      <path d="M17 50Q17 43 21 39M73 50Q73 43 69 39" fill="none" stroke="${GOLD}" stroke-width="2"/>
-      ${FIGURES[rank](robe)}
-      <circle cx="40.5" cy="23" r="1.3" fill="${INK}"/><circle cx="49.5" cy="23" r="1.3" fill="${INK}"/>
-      ${rank === 13 ? "" : `<path d="M42 31Q45 33.5 48 31" fill="none" stroke="#B4483C" stroke-width="1.5" stroke-linecap="round"/>`}
-      <path transform="translate(6 5) scale(.17)" d="${SUIT_PATHS[suit]}" fill="currentColor"/>`;
-    const art = make("div", "sol-court");
-    art.innerHTML = `<svg viewBox="0 0 90 100" aria-hidden="true">${half}<g transform="rotate(180 45 50)">${half}</g><path d="M4 50H86" stroke="${GOLD}" stroke-width="1.5"/></svg>`;
-    return art;
-  }
   function fmt(ms) {
     const s = Math.floor(ms / 1000);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
-  function shuffle(list) {
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  }
-
-  // ---------- The deck: which picture goes on which card ----------
-  class Deck {
-    constructor(photos) {
-      this.photos = photos;
-      this.style = load("style") === "every" ? "every" : "court"; // court: jacks, queens and kings only
-      this.back = 0; // the picture on the backs
-      this.mix();
-    }
-
-    /** Spreads the pictures evenly, the court cards first so they get them all. */
-    mix() {
-      const court = [], rest = [];
-      for (let card = 0; card < 52; card++) (rankOf(card) > 10 ? court : rest).push(card);
-      const order = shuffle(this.photos.map((_, i) => i));
-      this.on = [];
-      [...court, ...rest].forEach((card, i) => { this.on[card] = order[i % order.length]; });
-    }
-
-    hasPhoto(card) { return this.photos.length > 0 && (this.style === "every" || rankOf(card) > 10); }
-
-    /** Puts the next picture on a card. */
-    change(card) { this.on[card] = (this.on[card] + 1) % this.photos.length; }
-
-    /** The front of a card. The corner strip along the top stays in sight
-     *  when other cards are laid over it. */
-    face(card) {
-      const rank = rankOf(card);
-      const suit = suitOf(card);
-      const face = make("div", `sol-face ${isRed(card) ? "red" : "black"}`);
-      face.append(make("div", "sol-corner", make("b", "", LETTERS[rank - 1]), suitMark(suit)));
-      if (this.hasPhoto(card)) {
-        face.append(make("div", "sol-photo", picture(this.photos[this.on[card]].src)));
-      } else if (rank > 10) {
-        face.append(courtArt(card));
-      } else {
-        const field = make("div", `sol-pips${rank === 1 ? " ace" : ""}`);
-        for (const [x, y] of PIPS[rank]) {
-          const mark = suitMark(suit, y > 50 ? "turned" : "");
-          mark.style.left = x + "%";
-          mark.style.top = y + "%";
-          field.append(mark);
-        }
-        // Small cards show one big mark instead (solitaire.css picks).
-        face.append(field, make("div", "sol-one", suitMark(suit)));
-      }
-      return face;
-    }
-
-    backFace() {
-      return this.photos.length ? make("div", "sol-back", picture(this.photos[this.back].src)) : make("div", "sol-back classic");
-    }
-
-    label(card) {
-      const title = this.hasPhoto(card) && this.photos[this.on[card]].title;
-      return nameOf(card) + (title ? `, ${title}` : "");
-    }
-  }
 
   // ---------- One visit to the table ----------
-  class Visit {
-    constructor({ photos, theme = "", tools = [], closeLabel = "Close", onClose = () => {} }) {
-      this.deck = new Deck(photos);
-      this.closeLabel = closeLabel;
-      this.onClose = onClose;
-      this.draw = Solitaire.draw;
-      this.game = null;
+  class Visit extends Table {
+    // ---------- The table ----------
+    buildTable() {
       this.elapsed = 0;     // ms played, not counting time away
       this.since = 0;       // when the clock last started, 0 while stopped
-      this.run = 0;         // goes up to call off anything playing by itself
+      this.stats = [...this.def.stats, ["Time", () => fmt(this.elapsed + (this.since ? Date.now() - this.since : 0))]]
+        .map(([label, value]) => ({ label, value, el: make("b") }));
+      this.undoBtn = button("sol-btn", [icon("undo"), "Undo"], () => this.undo());
+      this.hintBtn = button("sol-btn", [icon("hint"), "Hint"], () => this.hint());
+      this.finishBtn = button("sol-btn main", [icon("finish"), "Finish"], () => this.finish());
 
-      this.root = make("div", "solitaire");
-      this.root.dataset.theme = theme;
-      this.root.setAttribute("role", "dialog");
-      this.root.setAttribute("aria-modal", "true");
-      this.root.setAttribute("aria-label", "Solitaire");
-      this.buildTable(tools);
-      this.designer = make("div", "sol-designer");
-      this.sheet = make("div", "sol-sheet");
-      this.sheet.hidden = true;
-      this.root.append(this.table, this.designer, this.sheet);
-      document.body.append(this.root);
-
-      this.listeners = new AbortController();
-      const on = (target, type, fn) => target.addEventListener(type, fn, { signal: this.listeners.signal });
-      on(window, "resize", () => this.relayout());
-      on(document, "keydown", (e) => this.key(e));
-      on(document, "visibilitychange", () => this.keepTime());
-      this.ticker = setInterval(() => this.showTime(), 500);
-      if (photos.length) this.showDesigner();
-      else this.newGame(); // a standard deck needs no designing
-    }
-
-    close() {
-      this.run++;
-      this.listeners.abort();
-      clearInterval(this.ticker);
-      this.root.remove();
-      this.onClose();
-    }
-
-    // ---------- The deck designer ----------
-    showDesigner() {
-      const d = this.designer;
-      const deck = this.deck;
-      this.table.hidden = true;
-      this.sheet.hidden = true;
-      d.hidden = false;
-      d.replaceChildren();
-      const playing = this.game && !this.game.won;
-      this.keepTime();
-
-      const choice = (legend, options, current, pick) => {
-        const row = make("div", "sol-choice");
-        row.setAttribute("role", "group");
-        row.setAttribute("aria-label", legend);
-        for (const [value, title, small] of options) {
-          const b = button("", title, () => {
-            row.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-            pick(value);
-          });
-          b.append(make("small", "", small));
-          b.setAttribute("aria-pressed", String(value === current));
-          row.append(b);
-        }
-        return make("section", "", make("h3", "", legend), row);
-      };
-
-      // The backs: any of the pictures.
-      const backs = make("div", "sol-backs");
-      deck.photos.forEach((photo, i) => {
-        const b = button("sol-back-pick", "", () => {
-          deck.back = i;
-          backs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        });
-        b.append(make("div", "sol-back", picture(photo.src)));
-        b.setAttribute("aria-label", `Card back: ${photo.title || `picture ${i + 1}`}`);
-        b.setAttribute("aria-pressed", String(i === deck.back));
-        backs.append(b);
-      });
-
-      // The cards with pictures on. Tap one to change its picture.
-      const cards = make("div", "sol-cards");
-      const showCards = () => {
-        cards.replaceChildren();
-        cards.classList.toggle("every", deck.style === "every");
-        for (let card = 0; card < 52; card++) {
-          if (!deck.hasPhoto(card)) continue;
-          const b = button("sol-card-pick", "", () => {
-            deck.change(card);
-            b.replaceChildren(deck.face(card));
-            b.setAttribute("aria-label", `${deck.label(card)}. Change its picture`);
-          });
-          b.append(deck.face(card));
-          b.setAttribute("aria-label", `${deck.label(card)}. Change its picture`);
-          cards.append(b);
-        }
-      };
-      showCards();
-
-      const credits = deck.photos.filter((p) => p.credit);
-      const go = make("div", "sol-go");
-      if (playing) {
-        // The deck can be changed without losing the game in progress.
-        go.append(button("sol-btn main", "Back to my game", () => { this.dressCards(); this.showTable(); }));
-      } else {
-        go.append(button("sol-btn main", "Deal the cards", () => this.newGame()));
-      }
-      go.append(button("sol-btn quiet", this.closeLabel, () => this.close()));
-
-      const title = make("h2", "", "Make your deck");
-      title.tabIndex = -1;
-      d.append(make("div", "sol-designer-card",
-        make("div", "sol-options",
-          make("header", "", title, make("p", "", "Your 12 pictures, on a real deck of cards.")),
-          make("section", "", make("h3", "", "Card backs"), backs),
-          choice("Pictures on", [["court", "Picture cards", "jacks, queens, kings"], ["every", "Every card", "all 52"]], deck.style, (v) => {
-            deck.style = v;
-            save("style", v);
-            showCards();
-          }),
-          ...(playing ? [] : [choice("Turn over", [[1, "1 card", "easier"], [3, "3 cards", "harder"]], this.draw, (v) => {
-            this.draw = v;
-            Solitaire.draw = v;
-          })]),
-          go),
-        make("div", "sol-preview",
-          make("div", "sol-preview-head", make("p", "", "Tap a card to change its picture"),
-            button("sol-btn small", "🔀 Mix", () => { deck.mix(); showCards(); })),
-          cards,
-          ...(credits.length ? [make("details", "sol-credits", make("summary", "", "Who took these pictures"),
-            make("ul", "", ...credits.map((p) => make("li", "", p.credit))))] : [])),
-      ));
-      d.scrollTop = 0;
-      title.focus({ preventScroll: true });
-    }
-
-    // ---------- The table ----------
-    buildTable(tools) {
-      const stat = (label) => {
-        const value = make("b", "", "0");
-        return [make("div", "sol-stat", make("span", "", label), value), value];
-      };
-      const [scoreBox, score] = stat("Score");
-      const [movesBox, moves] = stat("Moves");
-      const [timeBox, time] = stat("Time");
-      this.stats = { score, moves, time };
-      this.undoBtn = button("sol-btn small", "↩︎ Undo", () => this.undo());
-      this.hintBtn = button("sol-btn small", "💡 Hint", () => this.hint());
-      this.finishBtn = button("sol-btn small main", "✨ Finish", () => this.finish());
-      const menu = button("sol-round", "✕", () => this.showMenu());
-      menu.setAttribute("aria-label", "Pause: new deal, change the deck or leave");
-
-      this.felt = make("div", "sol-felt");
       this.slots = {};
-      for (const name of ["stock", "f0", "f1", "f2", "f3", ...Array.from({ length: COLUMNS }, (_, c) => "t" + c)]) {
-        const slot = make(name === "stock" ? "button" : "div", `sol-slot ${name[0] === "f" ? "foundation" : name}`);
-        if (name[0] === "f") slot.append(suitMark(Number(name[1])));
+      for (const name of this.def.slots) {
+        const slot = make(name === "stock" ? "button" : "div", `sol-slot ${name === "stock" ? name : ""}`);
+        if (name[0] === "f") slot.append(Cards.suitMark(Number(name[1])));
         if (name === "stock") {
           slot.type = "button";
           slot.append("↻");
@@ -354,36 +44,24 @@
         this.slots[name] = slot;
         this.felt.append(slot);
       }
-      this.cards = Array.from({ length: 52 }, (_, card) => {
-        const el = make("div", "sol-card", make("div", "sol-inner"));
-        el.dataset.card = card;
-        el.setAttribute("role", "button");
-        this.felt.append(el);
-        return el;
-      });
       this.felt.addEventListener("pointerdown", (e) => this.press(e));
       this.felt.addEventListener("click", (e) => {
         const el = e.target.closest(".sol-card");
         if (el && !this.dragged) this.tap(Number(el.dataset.card));
       });
 
-      this.toast = make("p", "sol-toast");
-      this.toast.setAttribute("role", "status");
-      this.table = make("div", "sol-table",
-        make("header", "sol-bar", menu, scoreBox, movesBox, timeBox, ...tools),
-        this.felt, this.toast,
-        make("footer", "sol-bar sol-foot", this.undoBtn, this.finishBtn, this.hintBtn));
-      this.table.hidden = true;
+      this.assemble(this.undoBtn, [this.finishBtn, this.creditBtn], this.hintBtn);
+      const ticker = setInterval(() => this.showTime(), 500);
+      this.signal.addEventListener("abort", () => clearInterval(ticker));
     }
 
-    /** Puts the deck's pictures on the table's cards. */
-    dressCards() {
-      this.cards.forEach((el, card) => el.firstChild.replaceChildren(this.deck.face(card), this.deck.backFace()));
-    }
+    get size() { return this.game.deal.length; }
+    faceOf(card) { return this.game.faceOf ? this.game.faceOf(card) : card; }
+    nameOf(card) { return nameOf(this.faceOf(card)); }
 
     newGame() {
       this.run++;
-      this.game = new Klondike({ draw: this.draw });
+      this.game = this.def.create(Games.optionOf(this.id));
       this.dressCards();
       this.startDeal();
     }
@@ -402,137 +80,85 @@
       this.clearHint();
       this.cards.forEach((el) => { el.classList.remove("held"); el.style.visibility = ""; }); // back from the last win
       this.showTable();
-      if (calm()) return;
-      const { x, y } = this.places.stock;
-      let n = 0;
-      for (let row = 0; row < COLUMNS; row++) {
-        for (let c = row; c < COLUMNS; c++) {
-          const el = this.cards[this.game.piles["t" + c][row]];
-          el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: el.style.transform }],
-            { duration: 320, delay: n++ * 28, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
-        }
-      }
+      const dealt = Object.entries(this.game.piles).filter(([name]) => name !== "stock")
+        .flatMap(([, pile]) => pile.map((card, row) => ({ card, row }))).sort((a, b) => a.row - b.row);
+      this.flyOut(dealt.map(({ card }) => card), this.layout.places.stock);
     }
 
     showTable() {
-      this.designer.hidden = true;
-      this.sheet.hidden = true;
-      this.table.hidden = false;
+      this.cover(false);
       this.relayout();
       this.keepTime();
       this.hintBtn.focus({ preventScroll: true });
     }
 
     // ---------- Where everything goes ----------
-    /** Sizes the cards to the screen. A phone on its side has the stock down
-     *  the left and the foundations down the right; everything else has them
-     *  across the top. */
     measure() {
-      const W = this.felt.clientWidth, H = this.felt.clientHeight;
-      const gap = Math.max(4, Math.min(14, W * 0.012));
-      const side = H < 480 && W > H * 1.3;
-      const cols = side ? COLUMNS + 2 : COLUMNS;
-      const w = Math.floor(Math.min(
-        (W - gap * (cols - 1)) / cols,
-        (side ? (H - gap * 3) / 4 : H / 4.4) / SHAPE,
-        130,
-      ));
-      const h = Math.round(w * SHAPE);
-      const places = {};
-      if (side) {
-        const spread = Math.min(gap * 2.2, (W - w * cols) / (cols - 1));
-        const left = (W - w * cols - spread * (cols - 1)) / 2;
-        const at = (i) => left + i * (w + spread);
-        places.stock = { x: at(0), y: 0 };
-        places.waste = { x: at(0), y: h + gap };
-        for (let c = 0; c < COLUMNS; c++) places["t" + c] = { x: at(c + 1), y: 0 };
-        for (let s = 0; s < 4; s++) places["f" + s] = { x: at(COLUMNS + 1), y: s * (h + gap) };
-      } else {
-        const spread = Math.min(w * 0.22, (W - w * cols) / (cols - 1));
-        const left = (W - w * cols - spread * (cols - 1)) / 2;
-        const at = (i) => left + i * (w + spread);
-        places.stock = { x: at(0), y: 0 };
-        places.waste = { x: at(1), y: 0 };
-        for (let s = 0; s < 4; s++) places["f" + s] = { x: at(3 + s), y: 0 };
-        for (let c = 0; c < COLUMNS; c++) places["t" + c] = { x: at(c), y: h + Math.max(gap * 1.5, h * 0.16) };
-      }
-      // Tall screens have room to spread the columns out, which is easier to tap.
-      const fan = Math.min(0.38, Math.max(0.27, (H / h) * 0.04));
-      Object.assign(this, { w, h, side, places, H, fan });
-      this.root.style.setProperty("--w", w + "px");
-      this.felt.classList.toggle("small", w < 78);
+      const W = this.felt.clientWidth;
+      this.H = this.felt.clientHeight;
+      this.layout = this.def.layout(W, this.H);
+      const { w } = this.layout;
+      this.sizeCards(w);
     }
-
-    /** Where the cards of a pile sit, from the bottom up. */
-    spots(name) {
-      const { x, y } = this.places[name];
-      const pile = this.game.piles[name];
-      if (name === "waste") {
-        // The last three turned lie side by side.
-        const shown = Math.min(3, pile.length);
-        return pile.map((_, i) => {
-          const step = Math.max(0, i - (pile.length - shown));
-          return this.side ? { x, y: y + step * this.h * 0.27 } : { x: x + step * this.w * 0.5, y };
-        });
-      }
-      if (name[0] !== "t") return pile.map(() => ({ x, y }));
-      // Columns fan down, closing up when they'd run off the bottom.
-      const down = this.game.down[name[1]];
-      const full = pile.slice(1).reduce((sum, _, i) => sum + (i < down ? 0.13 : this.fan) * this.h, 0);
-      const squeeze = Math.min(1, (this.H - y - this.h - 2) / (full || 1));
-      let top = y;
-      return pile.map((_, i) => {
-        const spot = { x, y: top };
-        top += (i < down ? 0.13 : this.fan) * this.h * squeeze;
-        return spot;
-      });
-    }
+    spots(name) { return spots(this.game, this.layout, name, this.H); }
 
     relayout() {
-      if (!this.game || this.table.hidden) return;
+      if (!this.game) return;
       this.felt.classList.add("still"); // no gliding while the screen changes
       this.measure();
       for (const [name, slot] of Object.entries(this.slots)) {
-        slot.style.transform = `translate(${this.places[name].x}px, ${this.places[name].y}px)`;
+        slot.style.transform = `translate(${this.layout.places[name].x}px, ${this.layout.places[name].y}px)`;
       }
       this.render();
       void this.felt.offsetWidth;
       this.felt.classList.remove("still");
     }
 
+    /** Whether the card at i can be played, with any that lie on it. */
+    canPick(name, i) {
+      const g = this.game;
+      if (g.canPick) return g.canPick(name, i);
+      return name !== "stock" && g.isFaceUp(name, i) && (name[0] === "t" || i === g.piles[name].length - 1);
+    }
+
     render() {
       const g = this.game;
+      let sound = "";
       clearTimeout(this.settle);
-      for (const [name, pile] of Object.entries(g.piles)) {
+      Object.entries(g.piles).forEach(([name, pile]) => {
         const spots = this.spots(name);
+        const under = name[0] === "p" ? Number(name.slice(1)) : 0; // lower rows of the peaks lie on top
         pile.forEach((card, i) => {
           const el = this.cards[card];
           const up = g.isFaceUp(name, i);
+          const last = i === pile.length - 1;
           const to = `translate(${spots[i].x}px, ${spots[i].y}px)`;
+          if (el.classList.contains("up") !== up) sound = "flip";
+          else if (el.at !== to) sound ||= "move";
+          el.at = to;
           // Cards on the move pass over the ones that aren't.
-          el.style.zIndex = i + 1 + (el.style.transform !== to ? 100 : 0);
-          el.dataset.z = i + 1;
+          el.dataset.z = under + i + 1;
+          el.style.zIndex = under + i + 1 + (el.style.transform !== to ? 150 : 0);
           el.style.transform = to;
           el.classList.toggle("up", up);
-          el.classList.toggle("deep", name[0] !== "t" && i < pile.length - 3);
-          const playable = up && (name[0] === "t" || i === pile.length - 1);
-          el.tabIndex = playable || (name === "stock" && i === pile.length - 1) ? 0 : -1;
-          el.setAttribute("aria-hidden", String(el.tabIndex < 0));
-          el.setAttribute("aria-label", up ? this.deck.label(card) : `Turn over ${g.draw === 1 ? "a card" : "three cards"}`);
+          const next = spots[i + 1];
+          el.classList.toggle("deep", !!next && i < pile.length - 3 && next.x === spots[i].x && next.y === spots[i].y);
+          el.tabIndex = this.canPick(name, i) || (name === "stock" && last) ? 0 : -1;
+          el.setAttribute("aria-hidden", String(el.tabIndex < 0 && !(name === "waste" && last)));
+          el.setAttribute("aria-label", up ? Look.label(this.faceOf(card)) : this.def.drawHint(g));
         });
-      }
+      });
+      this.hear(sound);
       this.settle = setTimeout(() => this.cards.forEach((el) => { el.style.zIndex = el.dataset.z; }), 320);
 
-      const again = !g.piles.stock.length && g.piles.waste.length > 0;
+      const again = !!this.def.again && !g.piles.stock.length && g.piles.waste.length > 0;
       this.slots.stock.classList.toggle("again", again);
       this.slots.stock.disabled = !again;
-      this.slots.stock.setAttribute("aria-label", again ? "Go through the cards again" : "No cards left to turn");
-      this.stats.score.textContent = g.score;
-      this.stats.moves.textContent = g.moves;
+      this.slots.stock.setAttribute("aria-label", again ? "Go through the cards again" : "No cards left to turn over");
       this.undoBtn.disabled = !g.canUndo || this.finishing || g.won;
       this.hintBtn.disabled = this.finishing || g.won;
       this.finishBtn.hidden = this.finishing || !g.finishPlan();
-      this.showTime();
+      this.stats.forEach(({ value, el }) => { el.textContent = value(g); });
     }
 
     // ---------- Playing ----------
@@ -544,14 +170,20 @@
       if (this.game.won) { this.render(); this.keepTime(); this.celebrate(); return; }
       this.startClock();
       this.render();
+      const cheer = this.def.cheer?.(this.game, this.runs);
+      this.runs = this.game.runs;
+      if (cheer) { this.say(cheer, 1400); Sounds.play("cheer", 0.15); }
+      if (this.game.stuck) this.outOfMoves();
     }
 
     turn() {
-      if (!this.busy && this.game.drawCards()) this.played();
+      if (this.busy) return;
+      if (this.game.drawCards()) this.played();
+      else if (this.game.blocked) this.say(this.game.blocked, 3500);
     }
 
     undo() {
-      if (!this.busy && this.game.undo()) { this.clearHint(); this.render(); }
+      if (!this.busy && this.game.undo()) { this.clearHint(); this.runs = this.game.runs; this.render(); }
     }
 
     /** The pile a card is in, and how many cards would move with it. */
@@ -568,9 +200,9 @@
       const { name, i, count } = this.find(card);
       if (name === "stock") { this.turn(); return; }
       if (!this.game.isFaceUp(name, i) || name[0] === "f") return;
-      if (name === "waste" && count > 1) return;
+      if (name === "waste" && !this.canPick(name, i)) return;
       // A king already at the head of its column has nowhere better to be.
-      const to = this.game.destinations(name, count)
+      const to = this.canPick(name, i) && this.game.destinations(name, count)
         .find((t) => !(i === 0 && name[0] === "t" && t[0] === "t" && !this.game.piles[t].length));
       if (to) {
         this.game.move(name, count, to);
@@ -587,7 +219,7 @@
       const el = e.target.closest(".sol-card");
       if (!el || this.busy || this.held || e.button !== 0 || !e.isPrimary) return;
       const { name, i, count } = this.find(Number(el.dataset.card));
-      if (name === "stock" || !this.game.isFaceUp(name, i) || (name[0] !== "t" && count > 1)) return;
+      if (!this.canPick(name, i)) return;
       const cards = this.game.piles[name].slice(i).map((c) => this.cards[c]);
       const spots = this.spots(name).slice(i);
       this.held = true;
@@ -602,7 +234,7 @@
         const to = !cancelled && !this.busy
           && this.dropPile(name, count, spots[0].x + ev.clientX - e.clientX, spots[0].y + ev.clientY - e.clientY);
         if (to && this.game.move(name, count, to)) this.played();
-        else if (!this.table.hidden) this.render(); // back where it came from
+        else this.render(); // back where it came from
       };
       on("pointermove", (ev) => {
         if (ev.pointerId !== e.pointerId) return;
@@ -628,11 +260,12 @@
       let best = null, most = 0;
       for (const to of this.game.destinations(from, count)) {
         const spots = this.spots(to);
-        const last = spots[spots.length - 1] || this.places[to];
+        const last = spots[spots.length - 1] || this.layout.places[to];
         // Anywhere down a column counts, not only its last card.
-        const top = this.places[to].y, bottom = last.y + this.h * 1.4;
-        const across = Math.min(x, last.x) + this.w - Math.max(x, last.x);
-        const down = Math.min(y + this.h, bottom) - Math.max(y, top);
+        const { w, h, places } = this.layout;
+        const top = places[to].y, bottom = last.y + h * 1.4;
+        const across = Math.min(x, last.x) + w - Math.max(x, last.x);
+        const down = Math.min(y + h, bottom) - Math.max(y, top);
         const area = across > 0 && down > 0 ? across * down : 0;
         if (area > most) { most = area; best = to; }
       }
@@ -640,17 +273,6 @@
     }
 
     // ---------- Help ----------
-    clearHint() {
-      clearTimeout(this.hintTimer);
-      this.felt.querySelectorAll(".lit").forEach((el) => el.classList.remove("lit"));
-      this.toast.classList.remove("shown");
-    }
-
-    say(text) {
-      this.toast.textContent = text;
-      this.toast.classList.add("shown");
-    }
-
     hint() {
       if (this.busy) return;
       this.clearHint();
@@ -658,18 +280,21 @@
       const { piles } = this.game;
       const top = (name) => (piles[name].length ? this.cards[piles[name].at(-1)] : this.slots[name]);
       if (!h) {
-        this.say("I can't find a helpful move. Try undoing a few, or tap ✕ for a new deal.");
-      } else if (h.draw) {
-        top("stock").classList.add("lit");
-        this.say(piles.stock.length ? "Turn over the next cards" : "Go through the cards again");
-      } else {
-        const moving = piles[h.from].slice(-h.count);
-        moving.forEach((c) => this.cards[c].classList.add("lit"));
-        top(h.to).classList.add("lit");
-        const onto = piles[h.to].at(-1);
-        this.say(`Move the ${nameOf(moving[0])} ${h.to[0] === "f" ? "up to its pile" : onto === undefined ? "to the empty column" : `onto the ${nameOf(onto)}`}`);
+        this.say("I can't find a helpful move. Try undoing a few, or pause for a new deal.", 4500);
+        return;
       }
-      this.hintTimer = setTimeout(() => this.clearHint(), h ? HINT_TIME : 4500);
+      if (h.draw) {
+        top("stock").classList.add("lit");
+        this.say(this.def.drawHint(this.game));
+        return;
+      }
+      const moving = piles[h.from].slice(-h.count);
+      moving.forEach((c) => this.cards[c].classList.add("lit"));
+      top(h.to).classList.add("lit");
+      const name = this.nameOf(moving[0]);
+      const onto = piles[h.to].at(-1);
+      this.say(h.to === "waste" ? `Play the ${name}`
+        : `Move the ${name} ${h.to[0] === "f" ? "up to its pile" : onto === undefined ? "to the empty column" : `onto the ${this.nameOf(onto)}`}`);
     }
 
     /** Plays out a game that's as good as won. */
@@ -690,115 +315,70 @@
       this.played();
     }
 
-    // ---------- Winning ----------
+    // ---------- Winning, and running out of moves ----------
+    results() {
+      return make("div", "sol-results", ...this.stats.map(({ label, value }) => make("div", "", make("span", "", label), make("b", "", String(value(this.game))))));
+    }
+
     /** The cards leap off their piles and bounce away, then the score. */
     async celebrate() {
       const run = ++this.run;
+      if (!calm()) await wait(350); // time to see the last card land
+      if (run !== this.run) return;
+      const cheers = this.party();
       if (!calm()) {
-        await wait(350);
-        if (run !== this.run) return;
-        this.bounceAway(run);
+        this.bounceAway(run, this.finished());
         await wait(2600);
         if (run !== this.run) return;
       }
-      const g = this.game;
-      this.showSheet("You won! 🎉", [
-        make("div", "sol-results", ...[["Score", g.score], ["Moves", g.moves], ["Time", fmt(this.elapsed)]]
-          .map(([label, value]) => make("div", "", make("span", "", label), make("b", "", String(value))))),
-      ], [
-        ["main", "Deal again", () => this.newGame()],
-        ...this.deckAction(),
-        ["quiet", this.closeLabel, () => this.close()],
+      this.showSheet("You won! 🎉", [...cheers, this.results()], [
+        ["", "Deal again", () => this.newGame()],
+        ["quiet", "Choose another game", () => this.close()],
       ]);
     }
 
-    bounceAway(run) {
-      clearTimeout(this.settle);
-      const floor = this.felt.clientHeight - this.h;
-      const wide = this.felt.clientWidth;
-      const flying = [];
-      const waiting = [];
-      for (let i = 12; i >= 0; i--) for (let s = 0; s < 4; s++) waiting.push([this.game.piles["f" + s][i], this.places["f" + s]]);
-      const scale = this.h / 130;
-      let last = performance.now(), next = last, z = 200;
-      const frame = (now) => {
-        if (run !== this.run) return;
-        const dt = Math.min(40, now - last) / 16.7;
-        last = now;
-        if (waiting.length && now >= next) {
-          next = now + 85;
-          const [card, { x, y }] = waiting.shift();
-          const el = this.cards[card];
-          el.classList.add("held");
-          el.style.zIndex = z++;
-          const way = Math.random() < (this.side ? 0.85 : 0.7) ? -1 : 1;
-          flying.push({ el, x, y, vx: way * (2 + Math.random() * 5) * scale, vy: -Math.random() * 6 * scale });
-        }
-        for (const c of [...flying]) {
-          c.vy += 0.75 * scale * dt;
-          c.x += c.vx * dt;
-          c.y += c.vy * dt;
-          if (c.y > floor) { c.y = floor; c.vy *= -0.8; }
-          c.el.style.transform = `translate(${c.x}px, ${c.y}px)`;
-          if (c.x < -this.w * 2 || c.x > wide + this.w) {
-            c.el.style.visibility = "hidden";
-            flying.splice(flying.indexOf(c), 1);
-          }
-        }
-        if (waiting.length || flying.length) requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
+    async outOfMoves() {
+      const run = ++this.run, moves = this.game.moves;
+      await wait(calm() ? 0 : 900); // time to see the last card land
+      if (run !== this.run || !this.game.stuck || this.game.moves !== moves || !this.sheet.hidden) return;
+      const { left } = this.game;
+      this.showSheet(left && left < 6 ? "So close!" : "No more moves", [
+        make("p", "", left ? `${left} ${left === 1 ? "card" : "cards"} left on the table.` : "Every deal is different. Undo a few moves, or try a new one."), this.results(),
+      ], [
+        ["", "New deal", () => this.newGame()],
+        ["soft", "Undo the last move", () => { this.resume(); this.undo(); }],
+        ["soft", "Try this deal again", () => this.restart()],
+        ["quiet", "Choose another game", () => this.close()],
+      ]);
     }
 
-    // ---------- The pause and win cards ----------
-    showSheet(title, content, actions) {
-      const heading = make("h2", "", title);
-      const buttons = actions.map(([cls, label, act]) => button(`sol-btn ${cls}`, label, act));
-      this.sheet.replaceChildren(make("div", "sol-sheet-card", make("div", "", heading, ...content), make("div", "sol-sheet-actions", ...buttons)));
-      this.sheet.hidden = false;
-      this.keepTime();
-      buttons[0].focus({ preventScroll: true });
+    /** The finished piles, a card from each in turn, and where they lie. */
+    finished() {
+      const cards = [];
+      for (let i = 51; i >= 0; i--) {
+        for (const [name, pile] of Object.entries(this.game.piles)) if (pile.length > i) cards.push([pile[i], this.layout.places[name]]);
+      }
+      return cards;
     }
 
-    deckAction() {
-      return this.deck.photos.length ? [["", "Change the deck", () => this.showDesigner()]] : [];
-    }
-
+    // ---------- The pause card ----------
     showMenu() {
       if (this.game.won) { this.close(); return; }
-      this.clearHint();
       if (this.finishing) { this.finishing = false; this.run++; this.render(); }
-      this.showSheet("Paused", [], [
-        ["main", "Keep playing", () => this.resume()],
-        ["", "New deal", () => this.newGame()],
-        ["", "Start this deal again", () => this.restart()],
-        ...this.deckAction(),
-        ["quiet", this.closeLabel, () => this.close()],
-      ]);
+      super.showMenu();
     }
-
-    resume() {
-      this.sheet.hidden = true;
-      this.keepTime();
-      this.hintBtn.focus({ preventScroll: true });
+    menu() {
+      return [["New deal", () => this.newGame()], ["Start this deal again", () => this.restart()]];
     }
+    get canResume() { return !this.game.won; }
 
-    key(e) {
-      if (this.table.hidden || e.altKey) return;
-      if (e.key === "Escape") {
-        if (this.sheet.hidden) this.showMenu();
-        else if (!this.game.won) this.resume();
-        return;
-      }
-      if (!this.sheet.hidden) return;
-      const key = e.key.toLowerCase();
-      if (key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.undo(); return; }
-      if (e.metaKey || e.ctrlKey) return;
-      const card = e.target.closest?.(".sol-card");
-      if (card && (key === "enter" || key === " ")) { e.preventDefault(); this.tap(Number(card.dataset.card)); }
+    shortcut(key, meta) {
+      if (key === "z" && meta) this.undo();
+      else if (meta) return false;
       else if (key === "d") this.turn();
       else if (key === "u") this.undo();
-      else if (key === "h") this.hint();
+      else return false;
+      return true;
     }
 
     // ---------- The clock: starts with the first move, stops when you're away ----------
@@ -808,30 +388,17 @@
 
     keepTime() {
       const running = this.game && this.game.moves > 0 && !this.game.won
-        && !this.table.hidden && this.sheet.hidden && document.visibilityState === "visible";
+        && this.sheet.hidden && !document.querySelector("dialog[open]") && document.visibilityState === "visible";
       if (this.since) { this.elapsed += Date.now() - this.since; this.since = 0; }
       if (running) this.since = Date.now();
       this.showTime();
     }
 
     showTime() {
-      this.stats.time.textContent = fmt(this.elapsed + (this.since ? Date.now() - this.since : 0));
+      const { value, el } = this.stats.at(-1);
+      el.textContent = value();
     }
   }
 
-  let visit = null;
-  globalThis.Solitaire = {
-    open(options) {
-      if (visit) return;
-      const { onClose = () => {} } = options;
-      visit = new Visit({ ...options, onClose: () => { visit = null; onClose(); } });
-    },
-    /** Cards turned over at a time, 1 or 3, remembered on this device. */
-    get draw() { return load("draw") === "3" ? 3 : 1; },
-    set draw(n) { save("draw", String(n)); },
-    /** The front of a standard card (0 to 51), to show off the deck. */
-    standardFace: (card) => new Deck([]).face(card),
-    /** For automated testing only. */
-    get visit() { return visit; },
-  };
+  globalThis.Solitaire = Table.opener(Visit);
 })();

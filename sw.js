@@ -1,24 +1,41 @@
 // Keeps the game working offline after it's added to the Home Screen.
-// Online, every file comes fresh from the site (so an update shows up straight
-// away, and old and new files are never mixed); a copy is kept, and used when
-// there's no connection or the network is very slow.
-const CACHE = "bearcat-cards-v1";
+// Every file comes from one saved set, so old and new files are never mixed.
+// A new version number below makes the browser save a whole new set in the
+// background; the game uses it from the next time it's opened.
+const CACHE = "bearcat-cards-v8";
 const FILES = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
   "solitaire.css",
+  "cards.css",
+  "cards.js",
   "solitaire-engine.js",
+  "solo-engines.js",
+  "gin-engine.js",
+  "blackjack-engine.js",
+  "hearts-engine.js",
+  "cribbage-engine.js",
+  "table.js",
   "solitaire.js",
+  "versus.css",
+  "versus.js",
   "pictures.js",
+  "jazz.js",
+  "zen-sound.js",
+  "music.js",
+  "sounds.js",
+  "look.js",
+  "my-pictures.js",
+  "games.js",
+  "ui.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "icons/paw.svg",
+  "icons/back.svg",
   "icons/apple-touch-icon.png"
 ];
-const SLOW = 4000; // ms to wait for the network before using the saved copy
 
 self.addEventListener("install", (event) => {
   // "reload" skips the browser's own short-term cache, so the saved copies
@@ -41,16 +58,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const network = fetch(req, { cache: "no-cache" }).then((res) => {
-      if (res.ok) cache.put(req, res.clone());
-      return res;
-    });
-    const saved = await cache.match(req, { ignoreSearch: true });
-    if (!saved) return network;
-    // Fresh when the network answers in time; otherwise the saved copy.
-    const slow = new Promise((resolve) => setTimeout(() => resolve(saved), SLOW));
-    return Promise.race([network.catch(() => saved), slow]);
-  })());
+  event.respondWith(caches.open(CACHE)
+    .then((cache) => cache.match(req, { ignoreSearch: true }))
+    .then((saved) => saved || fetch(req)));
 });

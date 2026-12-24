@@ -1,117 +1,76 @@
-/* The solitaire table and its deck designer (solitaire.js). Every size on a
-   card comes from --w, the card's width, so a card looks the same anywhere. */
+/* The table the games are played on (solitaire.js). The cards are in cards.css. */
 .solitaire {
-  --felt-1: #3B8573;
-  --felt-2: #1F5247;
-  --sol-ink: #2C2433;
-  --sol-soft: #6E6078;
-  --sol-red: #CF2B4C;
-  --sol-gold: #FFD166;
-  --sol-action: #FF7A85;
-  --w: 60px;
   position: fixed;
   inset: 0;
   z-index: 12;
   overflow: hidden;
   color: #fff;
   background: radial-gradient(ellipse at 50% 20%, var(--felt-1), var(--felt-2));
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.solitaire[data-theme="nasa"] { --felt-1: #434C9A; --felt-2: #1A1C48; }
-.solitaire[data-theme="zen"] { --felt-1: #4E9384; --felt-2: #28564F; }
-.solitaire *, .solitaire *::before { box-sizing: border-box; }
-.solitaire h2, .solitaire h3, .solitaire p { margin: 0; }
-.solitaire :focus-visible { outline: 3px solid var(--sol-gold); outline-offset: 2px; }
-.solitaire h2:focus { outline: none; }
+.solitaire :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* Laid on a photo: a touch of shade over it, and darker bars, keep the cards
+   and the writing easy to see. */
+.photo-table .solitaire { background: linear-gradient(rgba(12, 14, 26, 0.12), rgba(12, 14, 26, 0.12)), var(--table-photo) center / cover; }
 
-/* ---------- A card ---------- */
-.sol-face, .sol-back {
-  position: absolute;
-  inset: 0;
-  border-radius: calc(var(--w) * 0.09);
-  background: #fff;
-  overflow: hidden;
-  box-shadow: 0 0 0 0.5px rgba(30, 20, 40, 0.35), 0 1px 3px rgba(10, 10, 30, 0.35);
-}
-.sol-face { color: var(--sol-ink); display: flex; flex-direction: column; padding: calc(var(--w) * 0.045); }
-.sol-face.red { color: var(--sol-red); }
-.sol-corner {
+.sol-table { height: 100%; display: flex; flex-direction: column; position: relative; }
+.sol-bar {
   flex: none;
-  height: calc(var(--w) * 0.31);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 calc(var(--w) * 0.04);
+  gap: 8px;
+  padding: 8px calc(env(safe-area-inset-right) + 12px) 8px calc(env(safe-area-inset-left) + 12px);
+  background: rgba(8, 12, 20, 0.2);
 }
-.sol-corner b { font-size: calc(var(--w) * 0.34); line-height: 1; font-weight: 800; letter-spacing: -0.05em; }
-.sol-suit { display: block; fill: currentColor; }
-.sol-corner .sol-suit { width: calc(var(--w) * 0.26); height: calc(var(--w) * 0.26); }
-.sol-photo { flex: 1; min-height: 0; border-radius: calc(var(--w) * 0.06); overflow: hidden; background: #E7E0EC; }
-.sol-photo img, .sol-back img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.sol-court { flex: 1; min-height: 0; border-radius: calc(var(--w) * 0.06); background: #FFF6E3; box-shadow: inset 0 0 0 calc(var(--w) * 0.012) #E3B95B; }
-.sol-court svg { display: block; width: 100%; height: 100%; }
-.sol-pips { position: relative; flex: 1; margin: 0 0 calc(var(--w) * 0.05); }
-.sol-pips .sol-suit { position: absolute; width: 21%; aspect-ratio: 1; transform: translate(-50%, -50%); }
-.sol-pips .turned { transform: translate(-50%, -50%) rotate(180deg); }
-.sol-pips.ace .sol-suit { width: 52%; }
-.sol-one { display: none; flex: 1; align-items: center; justify-content: center; }
-.sol-one .sol-suit { width: 58%; }
-.small .sol-pips, .sol-cards .sol-pips { display: none; }
-.small .sol-one, .sol-cards .sol-one { display: flex; }
-.sol-back { padding: calc(var(--w) * 0.055); }
-/* The standard back: a woven red lattice with a paw in the middle */
-.sol-back.classic::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--w) * 0.055);
-  border-radius: calc(var(--w) * 0.05);
-  background:
-    url("icons/paw.svg") center / 46% no-repeat,
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0 calc(var(--w) * 0.012), transparent 0 calc(var(--w) * 0.08)),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 calc(var(--w) * 0.012), transparent 0 calc(var(--w) * 0.08)),
-    #B3263F;
-}
-.sol-back img { border-radius: calc(var(--w) * 0.05); }
+header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
+.sol-foot { justify-content: space-between; padding-bottom: calc(max(env(safe-area-inset-bottom) - 8px, 0px) + 8px); }
+.photo-table .sol-bar { background: rgba(12, 14, 26, 0.68); }
 
-/* ---------- The table ---------- */
-.sol-table { height: 100%; display: flex; flex-direction: column; position: relative; }
-.sol-bar { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px; }
-.sol-round {
+.sol-round, .sol-btn, .sol-credit { border: none; color: #fff; font: inherit; cursor: pointer; }
+.sol-round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+.sol-stat { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
+.sol-stat span { display: block; font-size: 0.75rem; font-weight: 600; opacity: 0.9; }
+.sol-stat b { font-size: 1.2rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sol-btn {
   flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font: inherit;
-  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
   font-weight: 700;
-  cursor: pointer;
 }
-.sol-round.muted { opacity: 0.6; }
-.sol-stat { flex: 1; max-width: 150px; text-align: center; line-height: 1.15; }
-.sol-stat span { display: block; font-size: 0.75rem; font-weight: 600; opacity: 0.85; }
-.sol-stat b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-.sol-foot { min-height: 64px; }
+.sol-btn.main { background: var(--gold); color: #33230A; }
+.sol-btn:active:not(:disabled), .sol-round:active { transform: scale(0.96); }
+.sol-btn:disabled { opacity: 0.45; cursor: default; }
+.sol-middle { flex: 1; min-width: 0; display: flex; justify-content: center; }
+/* The museum label: who took the photos on the table and the cards */
+.sol-credit { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 4px; background: none; font-size: 0.75rem; line-height: 1.25; opacity: 0.92; }
+.sol-credit span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: left; }
+.sol-credit .icon svg { width: 18px; height: 18px; }
+.sol-btn.main:not([hidden]) + .sol-credit { display: none; }
 
-.sol-felt { flex: 1; min-height: 0; position: relative; margin: 0 8px; touch-action: none; }
+/* ---------- The cards ---------- */
+.sol-felt { flex: 1; min-height: 0; position: relative; margin: 10px calc(env(safe-area-inset-right) + 6px) 8px calc(env(safe-area-inset-left) + 6px); touch-action: none; }
 .sol-slot, .sol-card { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.4); }
 .sol-slot {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  border-radius: calc(var(--w) * 0.09);
-  background: rgba(0, 0, 0, 0.1);
-  color: rgba(255, 255, 255, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border-radius: calc(var(--w) * 0.085);
+  background: rgba(0, 0, 0, 0.12);
+  color: rgba(255, 255, 255, 0.32);
 }
+.photo-table .sol-slot { background: rgba(12, 14, 26, 0.38); border-color: rgba(255, 255, 255, 0.55); color: rgba(255, 255, 255, 0.55); }
 .sol-slot .sol-suit { width: 46%; }
-.sol-slot.stock { font-size: calc(var(--w) * 0.5); line-height: 1; color: transparent; }
-.sol-slot.stock.again { color: #fff; cursor: pointer; }
-.sol-card { perspective: 800px; cursor: pointer; transition: transform 0.26s cubic-bezier(.2, .8, .3, 1); -webkit-user-select: none; user-select: none; }
+.solitaire .sol-slot.stock { font-size: calc(var(--w) * 0.5); line-height: 1; color: transparent; }
+.solitaire .sol-slot.stock.again { color: #fff; cursor: pointer; }
+.sol-card { perspective: 800px; cursor: pointer; transition: transform 0.26s cubic-bezier(.2, .8, .3, 1); }
 .sol-inner { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transform: rotateY(180deg); transition: transform 0.3s ease; }
 .sol-card.up .sol-inner { transform: none; }
 .sol-card .sol-face, .sol-card .sol-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -121,18 +80,19 @@
 .sol-card.held .sol-face { box-shadow: 0 0 0 0.5px rgba(30, 20, 40, 0.35), 0 10px 22px rgba(10, 10, 30, 0.45); }
 /* Under a pile: no shadow, or a whole stack of them would add up to black */
 .sol-card.deep .sol-face, .sol-card.deep .sol-back { box-shadow: none; }
-.sol-card.lit .sol-face, .sol-card.lit .sol-back, .sol-slot.lit { box-shadow: 0 0 0 4px var(--sol-gold), 0 0 18px var(--sol-gold); }
+.sol-card.lit .sol-face, .sol-card.lit .sol-back, .sol-slot.lit { box-shadow: 0 0 0 4px var(--gold), 0 0 18px var(--gold); }
 
 .sol-toast {
   position: absolute;
   left: 50%;
-  bottom: 74px;
+  bottom: calc(env(safe-area-inset-bottom) + 70px);
   z-index: 400;
   width: max-content;
   max-width: calc(100% - 32px);
+  margin: 0;
   padding: 10px 18px;
   border-radius: 14px;
-  background: rgba(20, 14, 30, 0.88);
+  background: rgba(20, 14, 30, 0.9);
   text-align: center;
   font-weight: 600;
   transform: translateX(-50%);
@@ -141,144 +101,49 @@
   transition: opacity 0.2s;
 }
 .sol-toast.shown { opacity: 1; }
+/* Where there is room, between Undo and Hint, clear of the cards */
+@media (min-width: 700px) and (min-height: 501px) { .sol-toast { bottom: calc(env(safe-area-inset-bottom) + 8px); max-width: calc(100% - 280px); } }
 
-/* ---------- Buttons ---------- */
-.sol-btn {
-  min-height: 52px;
-  width: 100%;
-  padding: 0 22px;
-  border: none;
-  border-radius: 999px;
-  background: #F0EAF4;
-  color: var(--sol-ink);
-  font: inherit;
-  font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.sol-btn.main { background: var(--sol-action); color: #2C1420; }
-.sol-btn.quiet { background: none; color: var(--sol-soft); font-size: 1rem; min-height: 44px; }
-.sol-btn.small { width: auto; min-height: 44px; padding: 0 18px; font-size: 1rem; white-space: nowrap; }
-.sol-foot .sol-btn:not(.main) { background: rgba(255, 255, 255, 0.18); color: #fff; }
-.sol-btn:active:not(:disabled) { transform: scale(0.97); }
-.sol-btn:disabled { opacity: 0.45; cursor: default; }
-
-/* ---------- The deck designer ---------- */
-.sol-designer { height: 100%; overflow-y: auto; padding: 16px; display: flex; }
-.sol-designer-card {
-  margin: auto;
-  width: min(1000px, 100%);
-  display: grid;
-  grid-template-columns: minmax(300px, 380px) 1fr;
-  gap: 32px;
-  padding: 28px;
-  border-radius: 28px;
-  background: #fff;
-  color: var(--sol-ink);
-}
-.sol-options { display: flex; flex-direction: column; gap: 20px; }
-.sol-options h2 { font-size: 1.9rem; line-height: 1.15; }
-.sol-options header p { color: var(--sol-soft); margin-top: 4px; }
-.sol-options h3 { font-size: 1rem; margin-bottom: 8px; }
-.sol-backs { --w: 50px; display: grid; grid-template-columns: repeat(6, var(--w)); gap: 8px; }
-.sol-back-pick, .sol-card-pick {
-  position: relative;
-  width: var(--w);
-  height: calc(var(--w) * 1.4);
-  padding: 0;
-  border: none;
-  background: none;
-  border-radius: calc(var(--w) * 0.09);
-  cursor: pointer;
-}
-.sol-back-pick[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--sol-action); }
-.sol-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sol-choice button {
-  min-height: 56px;
-  padding: 6px;
-  border: 2px solid transparent;
-  border-radius: 16px;
-  background: #F4F0F7;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.sol-choice button small { display: block; font-size: 0.8rem; font-weight: 500; color: var(--sol-soft); }
-.sol-choice button[aria-pressed="true"] { border-color: var(--sol-action); background: #FFF0F1; }
-.sol-preview { min-width: 0; }
-.sol-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: var(--sol-soft); font-weight: 600; }
-.sol-cards { --w: 104px; display: grid; grid-template-columns: repeat(auto-fill, var(--w)); justify-content: center; gap: 12px; }
-.sol-cards.every { --w: 66px; gap: 8px; max-height: 60vh; overflow-y: auto; padding: 4px; }
-.sol-credits { margin-top: 16px; font-size: 0.85rem; color: var(--sol-soft); }
-.sol-credits summary { cursor: pointer; font-weight: 600; min-height: 32px; }
-.sol-credits ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.5; }
-.sol-credits a { color: inherit; }
-
-/* ---------- Pause, and winning ---------- */
-.sol-sheet {
-  position: absolute;
-  inset: 0;
-  z-index: 500;
-  overflow-y: auto;
-  display: flex;
-  padding: 20px;
-  background: rgba(20, 14, 30, 0.5);
-}
-.sol-sheet-card {
-  margin: auto;
-  width: min(380px, 100%);
-  padding: 26px 24px 16px;
-  border-radius: 28px;
-  background: #fff;
-  color: var(--sol-ink);
-  text-align: center;
-}
-.sol-sheet h2 { font-size: 1.9rem; margin-bottom: 18px; }
+/* ---------- Pause, winning, and running out of moves ---------- */
+.sol-sheet { position: absolute; inset: 0; z-index: 500; overflow-y: auto; display: flex; padding: 20px; background: rgba(20, 14, 30, 0.55); }
+.sol-sheet :focus-visible { outline-color: var(--red); }
+.sol-sheet-card { margin: auto; width: min(380px, 100%); padding: 26px 24px 14px; border-radius: 28px; background: var(--paper); color: var(--ink); text-align: center; }
+.sol-sheet h2 { margin: 0 0 16px; font: 700 1.9rem/1.15 var(--serif); }
+.sol-sheet p { margin: -6px 0 16px; color: var(--ink-soft); }
 .sol-sheet-actions { display: flex; flex-direction: column; gap: 10px; }
-.sol-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
-.sol-results > div { padding: 10px 4px; border-radius: 16px; background: #F4F0F7; }
-.sol-results span { display: block; font-size: 0.8rem; font-weight: 600; color: var(--sol-soft); }
-.sol-results b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.sol-results { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-bottom: 18px; }
+.sol-results > div { padding: 10px 4px; border-radius: 16px; background: var(--sand); }
+.sol-results span { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+.sol-results b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 
-@media (max-width: 1000px) { .sol-cards { --w: 88px; } }
+.sol-confetti { position: absolute; inset: 0; z-index: 600; width: 100%; height: 100%; pointer-events: none; }
+.sol-friends { display: flex; justify-content: center; gap: 10px; margin: -4px 0 18px; }
+.sol-friends .vs-portrait { --a: 58px; animation: hop 0.62s ease-in-out infinite alternate; }
+.sol-friends .vs-portrait:nth-child(2) { --a: 70px; margin-top: -10px; animation-delay: -0.4s; }
+.sol-friends .vs-portrait:nth-child(3) { animation-delay: -0.2s; }
+@keyframes hop { from { transform: translateY(5px) rotate(-5deg); } to { transform: translateY(-9px) rotate(5deg); } }
 
-/* ---------- Phones and upright tablets: one column, with Deal in reach ---------- */
-@media (max-width: 800px) and (orientation: portrait) {
-  .sol-designer-card, .sol-options { display: contents; }
-  .sol-designer {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 22px 18px 0;
-    background: #fff;
-    color: var(--sol-ink);
-  }
-  .sol-preview { order: 1; padding-bottom: 8px; }
-  .sol-cards { --w: min(74px, 21vw); gap: 10px; }
-  .sol-cards.every { --w: 58px; max-height: none; }
-  .sol-backs { --w: min(50px, calc((100vw - 76px) / 6)); }
-  .sol-go { order: 2; position: sticky; bottom: 0; z-index: 1; margin: auto -18px 0; padding: 10px 18px 6px; background: #fff; border-top: 1px solid #EAE3EF; }
-}
-
-/* ---------- Phones on their side ---------- */
+/* ---------- Phones on their side: the bars stand down the two sides ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
-  .sol-bar { padding: 4px 12px; }
-  .sol-stat { display: flex; gap: 8px; align-items: baseline; justify-content: center; }
-  .sol-foot { min-height: 0; }
-  .sol-round { width: 38px; height: 38px; }
-  .sol-btn.small { min-height: 38px; }
-  .sol-toast { bottom: 52px; }
-  .sol-designer { padding: 10px; }
-  .sol-designer-card { gap: 20px; padding: 18px; }
-  .sol-options { gap: 14px; }
-  .sol-options h2 { font-size: 1.5rem; }
-  .sol-backs { --w: 40px; }
-  .sol-cards { --w: 66px; }
-  .sol-cards.every { max-height: none; }
-  .sol-sheet-card { width: min(620px, 100%); display: flex; align-items: center; gap: 20px; padding: 16px 20px; }
+  .sol-table { flex-direction: row; }
+  .solitaire .sol-bar { flex-direction: column; width: 72px; padding: 8px 4px; box-sizing: content-box; }
+  .solitaire header.sol-bar { padding-left: env(safe-area-inset-left); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .solitaire .sol-foot { padding-right: env(safe-area-inset-right); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .sol-stat { flex: none; }
+  .sol-stat b { font-size: 1.05rem; }
+  .sol-stat span { font-size: 0.7rem; }
+  header.sol-bar .sol-round:last-child { margin-top: auto; }
+  .sol-btn { flex-direction: column; gap: 1px; min-width: 64px; min-height: 54px; padding: 0; border-radius: 16px; font-size: 0.8rem; }
+  .sol-middle { align-items: center; }
+  .sol-credit { flex-direction: column; font-size: 0.7rem; }
+  .sol-credit span:last-child { -webkit-line-clamp: 4; text-align: center; }
+  .sol-felt { margin: 8px 8px calc(env(safe-area-inset-bottom) + 6px); }
+  .sol-toast { bottom: calc(env(safe-area-inset-bottom) + 12px); max-width: 60%; }
+  .sol-sheet { padding: 12px; }
+  .sol-sheet-card { width: min(640px, 100%); display: flex; align-items: center; gap: 24px; padding: 16px 22px; }
   .sol-sheet-card > * { flex: 1; }
-  .sol-sheet h2 { font-size: 1.5rem; }
   .sol-sheet-actions { gap: 6px; }
-  .sol-sheet-actions .sol-btn { min-height: 44px; }
+  .sol-friends { margin-bottom: 12px; }
+  .sol-friends .vs-portrait, .sol-friends .vs-portrait:nth-child(2) { --a: 44px; margin-top: 0; }
+  .sol-sheet-actions .btn { min-height: 46px; margin: 0; font-size: 1rem; }
 }

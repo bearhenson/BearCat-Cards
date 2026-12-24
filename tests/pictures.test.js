@@ -28,3 +28,21 @@ test("each source takes only its own categories, and only safe, suitable picture
   assert.deepEqual(await ids("zen"), many((id) => id, "z"));
   assert.deepEqual(await ids("nasa"), [...many((id) => id, "n"), ...many((id) => id, "u")]);
 });
+
+test("tables start with one photo of each kind of scenery, none too wide", async () => {
+  const size = { w: 3000, h: 2000 };
+  delete require.cache[require.resolve("../pictures.js")];
+  const Fresh = require("../pictures.js");
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ photos: {
+    "zen-calm-lake": [...many((id) => unsplash(id, size), "lake"), unsplash("panorama", { w: 8000, h: 2000 })],
+    "zen-waterfall": many((id) => unsplash(id, size), "fall"),
+    nasa: many((id) => nasa(id, size), "n"),
+    "nasa-unsplash": many((id) => unsplash(id, size), "u"),
+  } }) });
+  const zen = (await Fresh.tablePhotos("zen")).map((p) => p.id.replace(/\d+/, ""));
+  assert.deepEqual(zen.slice(0, 2).sort(), ["fall", "lake"]);
+  assert.equal(zen.length, 12);
+  assert.ok(!zen.includes("panorama"));
+  const space = (await Fresh.tablePhotos("nasa")).map((p) => p.id.replace(/\d+/, ""));
+  assert.deepEqual([...new Set(space)], ["u"]); // NASA's own files are too slow to fill a table
+});

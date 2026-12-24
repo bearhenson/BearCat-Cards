@@ -1,18 +1,32 @@
 # BearCat Cards
 
-Card games for the browser, starting with Klondike solitaire. Play with a standard deck, or one made from NASA's space pictures or calming nature photos.
+Eight card games for the browser, four of solitaire and four against the computer, with beautiful photos on the cards and the table, and jazzy, calming music.
 
 ## Features
-- **Three decks to choose from** on the start screen:
-  - **🃏 Standard**: a classic 52-card deck with its own kings, queens and jacks, and a red back with a paw on it. It works without an internet connection.
-  - **🚀 NASA**: 12 space and Earth pictures, half from NASA's own sites and half from NASA's account on Unsplash.
-  - **🌿 Zen**: 12 calming nature photos from Unsplash, the ones in Pale Blue's Zen mode.
-- **Pictures are picked the way Photo Match picks them**: from the same list, with the same rules, a new set for every deck, and cheerful notes while they load. Tap a picture on the start screen to flip it over and see who took it, with links.
-- **Make your deck** (NASA and Zen): choose the card backs, put pictures on the jacks, queens and kings or on all 52 cards, tap a card to change its picture, or mix them all up. Who took each picture is listed there too.
-- **Klondike solitaire**: turn over 1 card (easier) or 3 (harder). Tap a card to send it to the best place it can go, or drag it. There's undo, hints, a score, a move count and a timer, and a Finish button once the rest plays itself. Win, and the cards leap off the table.
-- **Keyboard**: Tab and Enter to play a card, D to turn over cards, U to undo, H for a hint, Esc to pause.
+- **Four games on your own**, chosen from pictures on the home page:
+  - **Klondike**: turn over 1 card (easier) or 3 (harder), with a Finish button once the rest plays itself.
+  - **TriPeaks**: clear three peaks by going one up or one down, with bigger points for longer streaks.
+  - **Golf**: clear seven columns the same way. Kings and aces can connect (easier) or not (harder).
+  - **Spider**: line up eight whole suits, with 1, 2 or 4 suits in the deck.
+- **Four games against the computer**, on the same page:
+  - **Gin Rummy**: match your cards before Cleo the cat does. Matched cards turn gold. Play to 50 or 100 points.
+  - **Blackjack**: get closer to 21 than Bruno the bear, and turn 500 chips into 1,000. You can double and split. The chips are only for fun.
+  - **Hearts**: dodge the points against Cleo, Bruno and Binx the bearcat. Play to 50 or 100 points.
+  - **Cribbage**: race Binx around a pegging board to 61 or 121 points. The counting is done for you.
+- **Fair opponents**: the computer never looks at your cards.
+- **How to play**: illustrated instructions for each game, shown the first time you play it, and always on the home page and in the pause menu.
+- **Hand-drawn cards**: bear kings, cat queens and bearcat jacks, each suit with its own robes, and a paw print in every ace. Small screens get bigger numbers and simpler pictures.
+- **Photos on the card backs**, with a sunset lake to start with. Choose nature from Unsplash, space from NASA, your own pictures, or the crimson and gold BearCat back.
+- **Photos on the faces too, if you like**: on the jacks, queens and kings or on every card. Tap a card to change its picture, or mix them all up.
+- **Lay the cards on a photo**: nature, space or your own, or green, midnight or wine felt.
+- **My pictures**: every photo you choose for the backs or the table is kept in one place to use again, whether it's from Unsplash, NASA or your own library. Add up to 24 of your own. They stay on your device and are never uploaded.
+- **Photo credits**: a small label during the game names the photographers. Tap it for every photo in use, with links.
+- **Background music**: Rainy Lounge, Seaside Bossa, Garden Lo-fi, Morning Bebop and Still Water mix Rattle's jazz with Pale Blue's calming sounds. It's off until you choose one, has its own volume, stops while the game is out of sight, and needs no connection.
+- **Card sounds**: hear the cards shuffle, deal, turn and land. Turn them off under Cards, table and sound.
+- **Easy to play**: tap a card to send it to the best place it can go, or in solitaire drag it. Every game has hints, and solitaire has undo and a timer. Win, and there's confetti, a fanfare and a count of your wins as the cards leap off the table; run out of moves in solitaire, and you can undo, try the deal again or get a new one.
+- **Keyboard**: Tab and Enter to play a card, H for a hint, Esc to pause. In solitaire, D turns over cards and U undoes.
 - Fits phones, tablets and computers, upright or on their side, and follows the Reduce Motion setting.
-- Remembers your deck and your choice of 1 or 3 cards on this device. A game in progress isn't saved: leaving the table ends it.
+- Remembers your game, its level, and how everything looks and sounds on this device. A game in progress isn't saved: leaving the table ends it, Blackjack chips included.
 
 ## Running it
 There's nothing to build. In this folder, start a small web server:
@@ -21,7 +35,7 @@ There's nothing to build. In this folder, start a small web server:
 python3 -m http.server 8002
 ```
 
-Then open http://localhost:8002.
+Then open http://localhost:8002. The browser keeps a saved copy of the app, so after changing a file, bump the version in `sw.js` and reload twice.
 
 Run the tests (they need Node):
 

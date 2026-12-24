@@ -8,28 +8,45 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 ## Parts
 | Part | Files | What it does |
 | --- | --- | --- |
-| Start screen | `index.html`, `styles.css`, `app.js` | Choosing a deck, the pictures and their credits, and opening the game |
-| Pictures | `pictures.js` | Picks and checks 12 NASA or Zen pictures, and writes their credits. Any game can use it |
-| Rules | `solitaire-engine.js` | Klondike's rules, hints and scoring, with no screen. The same file as Photo Match's |
-| Table | `solitaire.js`, `solitaire.css` | The cards (standard and picture), the deck designer, and the table with its taps and drags |
-| Offline and Home Screen | `sw.js`, `manifest.webmanifest`, `icons/` | A saved copy of the app's files. Bump the version in `sw.js` with every change |
-| Tests | `tests/` | The rules, and which pictures may be used |
+| Home page | `index.html`, `styles.css`, `app.js` | Choosing a game and its level, and opening it |
+| Games | `games.js` | Each game's name, levels, layout for any screen, and how-to-play |
+| Solitaire rules | `solitaire-engine.js`, `solo-engines.js` | Klondike, and TriPeaks, Golf and Spider. No screen, so they can be tested. All answer the same calls |
+| Rules against the computer | `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js`, `cribbage-engine.js` | The rules, the computer's choices and the hints. No screen, so whole games can be tested |
+| What every table shares | `table.js` | The bars, cards, messages, pausing, the keyboard and the winning celebration |
+| Solitaire table | `solitaire.js`, `solitaire.css` | One table for every solitaire game: dealing, taps, drags, hints, the clock and winning |
+| Tables against the computer | `versus.js`, `versus.css` | Taking turns, the other players, and the end of each hand in Gin Rummy, Blackjack, Cribbage and Hearts |
+| Cards | `cards.js`, `cards.css` | How a card is drawn, front and back, at any size |
+| Look and sound | `look.js` | The Make it yours panel (backs, faces, table, sound), what was chosen, and the photo credits |
+| Pictures | `pictures.js`, `my-pictures.js` | NASA and Unsplash photos with their credits, and My pictures: the player's own pictures and every photo they've chosen |
+| Music | `music.js`, `jazz.js`, `zen-sound.js` | `music.js` mixes the jazz (`jazz.js`, from Rattle) with the calming sounds (`zen-sound.js`, the same file as Pale Blue · Web's). All made live, with no sound files. On a plain http page, where browsers leave out the usual way to run the calming sounds, it runs them an older way |
+| Card sounds | `sounds.js` | Shuffling, dealing, turning, moving, pegging and winning, made live |
+| Shared pieces | `ui.js` | Buttons, icons, choices, panels and saving |
+| Offline and Home Screen | `sw.js`, `manifest.webmanifest`, `icons/` | A saved set of the app's files, always used as a whole so old and new never mix. Bump the version in `sw.js` with every change, or players won't get it; an update shows the next time the app is opened |
+| Tests | `tests/` | The rules, which pictures may be used, and the saved set of files. GitHub runs them on every pull request, and checks that the version in `sw.js` went up if the app changed (`.github/workflows/tests.yml`) |
 
 ## How data flows
-1. `app.js` asks `Pictures.loadSet()` for 12 loaded pictures when NASA or Zen is chosen.
-2. **Deal the cards** or **Make your deck** calls `Solitaire.open({ photos })`. No photos means a standard deck, which goes straight to the table; photos open the deck designer first.
-3. The table draws whatever the rules in `solitaire-engine.js` say, and calls `onClose` when the player leaves.
+1. `app.js` calls `Solitaire.open({ game })`, or `Versus.open({ game })` for a game against the computer.
+2. The table looks the game up in `games.js`, makes its rules engine, and asks for a layout to fit the space it has. It asks again whenever the screen changes.
+3. The table draws whatever the engine says. Cards get their two sides from `look.js`, which sends a "look" event when the player changes something, so a game in progress changes too.
+
+## Adding a game
+**Solitaire:** write its rules with the calls listed at the top of `solo-engines.js`, add tests, then add an entry in `games.js`: name, levels, layout, scores and how to play.
+
+**Against the computer:** write its rules and the computer's choices as an engine, add tests, add an entry in `games.js` marked `computer: true`, and add its table to `versus.js` (decision 0005).
 
 ## What it keeps
-`localStorage` on this device: the chosen deck (`bearcat-deck`), 1 or 3 cards (`solitaire-draw`), and pictures on the court cards or every card (`solitaire-style`). Nothing else, and nothing is sent anywhere.
+All on this device, and nothing is sent anywhere:
+- `localStorage`, under names starting `bearcat-`: the game, each game's level, which instructions have been seen, the photos in use with their credits, the felt, the card sounds, the music and its volume, and the number of wins at each game.
+- IndexedDB (`bearcat-cards`): the player's own pictures, shrunk to at most 2,000 pixels, and the details and credit of each NASA and Unsplash photo they chose. Those photos still load from the web.
 
 ## Outside services
 | Service | Used for | Key needed |
 | --- | --- | --- |
-| Pale Blue · Web's photo list (`data/catalogue.json`) | Which NASA and Zen pictures there are | No |
-| Unsplash and NASA image files | The pictures themselves, linked directly | No |
+| Pale Blue · Web's photo list (`data/catalogue.json`) | Which NASA and nature photos there are | No |
+| Unsplash and NASA image files | The photos themselves, linked directly | No |
 
 ## Dependencies
 - No packages. Python 3 (or any web server) to run it locally, and Node to run the tests.
-- **Pale Blue · Web** owns the photo list. Renaming its categories (`nasa`, `nasa-unsplash`, `zen-*`) or photo fields breaks the NASA and Zen decks here, as it does in Photo Match.
-- **Photo Match** is where the solitaire and the picture code were copied from. Fixes don't travel between the two on their own (decision 0002).
+- **Pale Blue · Web** owns the photo list. Renaming its categories (`nasa`, `nasa-unsplash`, `zen-*`) or photo fields breaks the photos here, as it does in Photo Match.
+- **Photo Match** is where Klondike's rules and the picture picking were copied from. The table and cards have since gone their own way (decisions 0004 and 0005).
+- **Rattle** and **Pale Blue · Web** are where the music was copied from. Fixes there don't reach this project on their own (decision 0003).
