@@ -6,7 +6,7 @@
   "use strict";
 
   const { make, icon, button, iconButton } = UI;
-  const DEAL_TIME = 700; // ms for all the cards to set off
+  const SHUFFLE_TIME = 500, DEAL_TIME = 700; // ms, the second for all the cards to set off
 
   class Table {
     constructor({ game, onClose }) {
@@ -58,7 +58,7 @@
       this.table = make("div", "sol-table",
         make("header", "sol-bar", iconButton("sol-round", "pause", "Pause: new game, how to play or another game", () => this.showMenu()),
           ...this.stats.map(({ label, el }) => make("div", "sol-stat", make("span", "", label), el)),
-          iconButton("sol-round", "look", "Cards, table and music", () => Look.open("table"))),
+          iconButton("sol-round", "look", "Cards, table and sound", () => Look.open("table"))),
         this.felt, this.toast,
         make("footer", "sol-bar sol-foot", left, make("div", "sol-middle", ...middle), right));
     }
@@ -88,14 +88,23 @@
       this.felt.classList.toggle("tiny", w < 50);
     }
 
-    /** Cards fly out, one after another, from a place to where they lie. */
+    /** Shuffles, then the cards fly out one after another to where they lie. */
     flyOut(cards, { x, y }) {
+      Sounds.play("shuffle");
       if (Table.calm()) return;
+      this.ready = performance.now() + SHUFFLE_TIME + DEAL_TIME + 320;
       cards.forEach((card, n) => {
+        const delay = SHUFFLE_TIME + (n * DEAL_TIME) / cards.length;
+        if (cards.length < 30 || n % 2) Sounds.play("deal", delay / 1000);
         const el = this.cards[card];
         el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: el.style.transform }],
-          { duration: 320, delay: (n * DEAL_TIME) / cards.length, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
+          { duration: 320, delay, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
       });
+    }
+
+    /** What a render sounds like. `el.at` is where a card was last drawn. */
+    hear(sound) {
+      if (sound && !this.felt.classList.contains("still")) Sounds.play(sound);
     }
 
     // ---------- Messages ----------
@@ -112,7 +121,66 @@
       this.hintTimer = setTimeout(() => this.clearHint(), time);
     }
 
-    // ---------- Winning: the cards leap off the table and bounce away ----------
+    // ---------- Winning ----------
+    /** A fanfare and confetti. Gives back the top of the winner's card: the
+     *  three friends cheering, and how many wins that makes. */
+    party() {
+      Sounds.play("win");
+      this.confetti();
+      const wins = (Number(UI.load("wins-" + this.id)) || 0) + 1;
+      UI.save("wins-" + this.id, String(wins));
+      const friends = make("div", "sol-friends", ...[24, 12, 36].map(Cards.portrait));
+      friends.setAttribute("aria-hidden", "true");
+      return [friends, make("p", "", wins === 1 ? `Your first win at ${this.def.name}!` : `That's ${wins} wins at ${this.def.name}!`)];
+    }
+
+    /** Three bursts from the bottom corners, fluttering down over everything. */
+    confetti() {
+      if (Table.calm()) return;
+      const { run } = this, W = this.root.clientWidth, H = this.root.clientHeight, sharp = Math.min(2, devicePixelRatio);
+      const canvas = make("canvas", "sol-confetti");
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.width = W * sharp;
+      canvas.height = H * sharp;
+      this.root.append(canvas);
+      const pen = canvas.getContext("2d");
+      const colors = ["#EDB94A", "#C4304C", "#7FD6F5", "#8CC4B5", "#FFFBF2", "#B99BE8"];
+      const bits = Array.from({ length: 180 }, (_, i) => {
+        const left = i % 2, up = Math.sqrt(H) * (0.75 + Math.random() * 0.75);
+        return {
+          wait: (i % 3) * 40, x: left ? 0 : W, y: H, vx: (left ? 1 : -1) * Math.random() * W * 0.021, vy: -up,
+          size: 6 + Math.random() * 7, turn: Math.random() * 6, spin: (Math.random() - 0.5) * 0.3, color: colors[Math.floor(Math.random() * colors.length)], round: i % 5 === 0,
+        };
+      });
+      let last = performance.now();
+      const frame = (now) => {
+        const dt = Math.min(40, now - last) / 16.7;
+        last = now;
+        const flying = bits.filter((b) => b.y <= H + 20);
+        if (run !== this.run || !flying.length) { canvas.remove(); return; }
+        pen.setTransform(sharp, 0, 0, sharp, 0, 0);
+        pen.clearRect(0, 0, W, H);
+        for (const b of flying) {
+          if ((b.wait -= dt) > 0) continue;
+          b.vy = Math.min(2.6, b.vy + 0.42 * dt); // paper soon falls no faster
+          b.vx *= 0.985 ** dt;
+          b.turn += b.spin * dt;
+          b.x += (b.vx + Math.sin(b.turn * 2) * 0.8) * dt;
+          b.y += b.vy * dt;
+          pen.setTransform(sharp, 0, 0, sharp, b.x * sharp, b.y * sharp);
+          pen.rotate(b.turn);
+          pen.scale(1, Math.cos(b.turn * 3));
+          pen.fillStyle = b.color;
+          pen.beginPath();
+          if (b.round) pen.arc(0, 0, b.size / 2, 0, 7); else pen.rect(-b.size / 2, -b.size / 3, b.size, b.size * 0.66);
+          pen.fill();
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+
+    /** The cards leap off the table and bounce away. */
     /** `waiting` is the cards to throw, in order: [card, { x, y }]. */
     bounceAway(run, waiting) {
       clearTimeout(this.settle);

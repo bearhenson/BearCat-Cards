@@ -14,12 +14,14 @@
 
   // ---------- The games ----------
   const tiles = Object.entries(GAMES).map(([id, g]) => {
-    const b = button("game-tile", [Games.thumbnail(id), make("span", "game-name", g.name), make("small", "", g.tagline)], () => {
+    const [first, ...rest] = g.name.split(" "); // a phone has room for one word
+    const b = button("game-tile", [Games.thumbnail(id), make("span", "game-name", first, make("span", "more", " " + rest.join(" "))), make("small", "", g.tagline)], () => {
       game = id;
       save("game", id);
       showGame();
     });
     b.dataset.game = id;
+    b.setAttribute("aria-label", `${g.name}: ${g.tagline}`);
     return b;
   });
   tiles.forEach((b) => $(GAMES[b.dataset.game].computer ? "versusGames" : "soloGames").append(b));

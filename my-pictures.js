@@ -1,15 +1,18 @@
-/* The player's own pictures. Each is shrunk and kept in this browser
-   (IndexedDB); nothing is uploaded anywhere.
+/* Every picture the player has chosen, to use again: their own, and photos
+   from NASA and Unsplash. It's all kept in this browser (IndexedDB). Their own
+   are shrunk first and never uploaded anywhere. Of the others only the details
+   are kept, credits included, and the photo comes from its own site each time.
 
      await MyPictures.ready;
      await MyPictures.add(fileInput.files);  // how many couldn't be read
-     MyPictures.list;                        // [{ id, source: "mine", title, src }]
+     MyPictures.keep(photo);                 // one from pictures.js
+     MyPictures.list;                        // [{ id, source: "mine", title, src }, or a photo]
 */
 (() => {
   "use strict";
 
   const LONGEST = 2000; // px on the longer side: enough to fill a table
-  const MOST = 24;
+  const MOST = 24;      // of their own
 
   let list = [];
 
@@ -51,12 +54,21 @@
     get list() { return list; },
     /** Resolves once the saved pictures are here, or can't be had. */
     ready: Promise.resolve().then(() => store("readonly", (s) => s.getAll()))
-      .then((rows) => { list = rows.sort((a, b) => b.added - a.added).map((r) => picture(r.id, r.blob)); }, () => {}),
+      .then((rows) => {
+        const kept = rows.sort((a, b) => b.added - a.added).map((r) => (r.blob ? picture(r.id, r.blob) : Pictures.checkPhoto(r.photo, r.photo?.cat)));
+        list = [...list, ...kept.filter((p) => p && !list.some((x) => x.id === p.id))];
+      }, () => {}),
+    /** Keeps a NASA or Unsplash photo, unless it's here already. */
+    keep(photo) {
+      if (list.some((p) => p.id === photo.id)) return;
+      list = [photo, ...list];
+      store("readwrite", (s) => s.put({ id: photo.id, photo: { ...photo, src: undefined }, added: Date.now() })).catch(() => {});
+    },
     /** Adds pictures, newest first: { added, unread, full, kept }. */
     async add(files) {
       const result = { added: [], unread: 0, full: 0, kept: true };
       for (const file of files) {
-        if (list.length >= MOST) { result.full++; continue; }
+        if (list.filter((p) => p.source === "mine").length >= MOST) { result.full++; continue; }
         try {
           const blob = await shrink(file);
           const id = "mine-" + crypto.getRandomValues(new Uint32Array(2)).join("-");

@@ -1,7 +1,7 @@
 # BearCat Cards: shared instructions for Codex and Claude
 
 ## What this is
-A home for card games in the browser: Klondike, TriPeaks, Golf and Spider solitaire, and Gin Rummy, Blackjack and Hearts against the computer, so far. Photos from NASA, Unsplash or the player go on the card backs, the table and, as a choice, the faces. Scott plans many more card games here.
+A home for card games in the browser: Klondike, TriPeaks, Golf and Spider solitaire, and Gin Rummy, Blackjack, Cribbage and Hearts against the computer, so far. Photos from NASA, Unsplash or the player go on the card backs, the table and, as a choice, the faces. Scott plans many more card games here.
 
 ## Hard constraints
 - Plain HTML, CSS and JavaScript: no build step, framework or packages.
@@ -16,16 +16,17 @@ A home for card games in the browser: Klondike, TriPeaks, Golf and Spider solita
 - `index.html`, `styles.css`, `app.js`: the home page
 - `games.js`: each game's name, levels, layout and how-to-play; add new games here
 - `solitaire-engine.js`, `solo-engines.js`: the solitaire rules, with no screen
-- `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js`: the rules, the computer's choices and the hints, with no screen. The computer decides only from cards it's allowed to see (decision 0005)
+- `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js`, `cribbage-engine.js`: the rules, the computer's choices and the hints, with no screen. The computer decides only from cards it's allowed to see (decision 0005)
 - `table.js`: what every table shares: bars, cards, messages, pausing and the keyboard
 - `solitaire.js`, `solitaire.css`: the solitaire table
 - `versus.js`, `versus.css`: the tables for playing against the computer
 - `cards.js`, `cards.css`: how a card is drawn
-- `look.js`: the Make it yours panel (backs, faces, table, music) and the photo credits
+- `look.js`: the Make it yours panel (backs, faces, table, sound) and the photo credits
 - `pictures.js`: picks the NASA and nature photos and writes their credits
-- `my-pictures.js`: the player's own pictures, kept on the device
+- `my-pictures.js`: My pictures, the player's own and every photo they've chosen, kept on the device
 - `ui.js`: buttons, icons, panels and saving
 - `music.js`, `jazz.js`, `zen-sound.js`: the background music, made live with no sound files
+- `sounds.js`: the card sounds, made the same way
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and the Home Screen app
 - `tests/`: run with `node --test`
 - To try it: `python3 -m http.server 8002`, then http://localhost:8002

@@ -1,10 +1,11 @@
-// The rules of Gin Rummy, Blackjack and Hearts, and whole games played by the
+// The rules of Gin Rummy, Blackjack, Hearts and Cribbage, and whole games played by the
 // computer. Run with: node --test
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { Gin, ginBest, ginLayOff } = require("../gin-engine.js");
 const { Blackjack } = require("../blackjack-engine.js");
 const { Hearts } = require("../hearts-engine.js");
+const { Cribbage, cribbageCount, cribbagePegs } = require("../cribbage-engine.js");
 
 const SUIT = { S: 0, H: 1, C: 2, D: 3 };
 const RANK = { A: 1, J: 11, Q: 12, K: 13 };
@@ -251,4 +252,108 @@ test("hearts: the computer plays whole games, and well", () => {
     careful += (g.totals[1] + g.totals[2] + g.totals[3]) / 3;
   }
   assert.ok(careful < careless * 0.7, `${careful} against ${careless}`);
+});
+
+// ---------- Cribbage ----------
+test("cribbage: counts hands the way the rules do", () => {
+  const total = (hand, starter, crib) => cribbageCount(cards(hand), card(starter), crib).total;
+  assert.equal(total("5H 5S 5C JD", "5D"), 29, "the best hand there is");
+  assert.equal(total("5H 5S 5C 5D", "JD"), 28);
+  assert.equal(total("7H 8S 8C 9D", "6D"), 16, "two runs of four, a pair and three fifteens");
+  assert.equal(total("4H 4S 5C 5D", "6D"), 24);
+  assert.equal(total("AH AS 2C 3D", "3S"), 16, "four runs of three and two pairs");
+  assert.equal(total("QS KS AH 2C", "9D"), 0, "a run doesn't go round the corner");
+  assert.equal(total("2H 4H 8H KH", "QS"), 4, "a flush in the hand");
+  assert.equal(total("2H 4H 8H KH", "QH"), 5);
+  assert.equal(total("2H 4H 8H KH", "QS", true), 0, "a flush in the crib needs all five");
+  assert.equal(total("JH 2C 4S 8D", "KH"), 1, "the matching jack");
+});
+
+test("cribbage: scores cards as they're played", () => {
+  const n = (line) => cribbagePegs(cards(line)).reduce((t, [, p]) => t + p, 0);
+  assert.equal(n("7H 8S"), 2);
+  assert.equal(n("7H 7S 7D"), 6);
+  assert.equal(n("4H 4S 4D 4C"), 12);
+  assert.equal(n("5H 3S 4D"), 3, "a run in any order");
+  assert.equal(n("4H 5S 6D"), 5, "fifteen and a run");
+  assert.equal(n("2H 3S 4D 4C"), 2, "only a pair: the run is broken");
+  assert.equal(n("KH QS AD KC"), 2, "thirty-one");
+  assert.equal(n("4H 5S KD 6C"), 0);
+});
+
+function cribbageHands(mine, theirs, starter = "2D") {
+  const g = new Cribbage({ random: seeded(3) });
+  Object.assign(g, { hands: [cards(mine), cards(theirs)], kept: [cards(mine), cards(theirs)], starter: card(starter), phase: "play", dealer: 1, turn: 0, news: null });
+  return g;
+}
+test("cribbage: go, thirty-one and the last card", () => {
+  const g = cribbageHands("KH QH 2S", "10S 9S 9D");
+  for (const c of ["KH", "10S", "QH"]) assert.ok(g.play(card(c)));
+  assert.equal(g.total, 30);
+  assert.ok(g.full, "nobody has an ace");
+  assert.deepEqual([g.scores, g.news.points], [[1, 0], 1]);
+  g.nextCount();
+  assert.equal(g.turn, 1, "the other player starts the next count");
+  g.play(card("9S")); g.play(card("2S")); g.play(card("9D"));
+  assert.deepEqual(g.scores, [1, 1], "the last card is worth one");
+  g.nextCount();
+  assert.equal(g.phase, "show");
+
+  const h = cribbageHands("KH 6H AH 2S", "KS QS 9S");
+  for (const c of ["KH", "KS", "6H"]) h.play(card(c));
+  assert.equal(h.turn, 0, "nothing fits under 31 for the other player, so you play on");
+  h.play(card("AH")); h.play(card("2S"));
+  assert.deepEqual([h.total, h.scores[0]], [29, 1]);
+});
+
+test("cribbage: the first to the target wins at once, before the other hand is counted", () => {
+  const g = cribbageHands("5H 5S 5C JD", "4H 4S 6C 6D", "5D");
+  Object.assign(g, { phase: "show", hands: [[], []], given: [cards("KS QS"), cards("9C 10C")], scores: [100, 120] });
+  assert.equal(g.showNext().total, 29);
+  assert.deepEqual([g.phase, g.winner, g.scores[0]], ["over", 0, 121]);
+  assert.equal(g.showNext(), null);
+});
+
+test("cribbage: whole games keep every card and every rule", () => {
+  let wins = 0, hands = 0;
+  for (let seed = 0; seed < 120; seed++) {
+    const g = new Cribbage({ target: seed % 2 ? 61 : 121, random: seeded(seed) });
+    for (let i = 0; g.phase !== "over"; i++) {
+      assert.ok(i < 3000, `game ${seed} never ends`);
+      if (g.phase === "crib") { hands++; [0, 1].forEach((who) => assert.ok(g.toCrib(who, g.chooseCrib(who)))); }
+      else if (g.phase === "play") {
+        whole([...g.deck, g.starter, ...g.crib, ...g.hands.flat(), ...[...g.line, ...g.played].map((p) => p.card)]);
+        assert.ok(g.total <= 31);
+        if (g.full) assert.ok(g.nextCount()); else assert.ok(g.play(g.choose()));
+      } else if (g.phase === "show") {
+        const row = g.showNext();
+        assert.ok(row.total <= 29 && ![19, 25, 26, 27].includes(row.total), "scores no hand can have");
+      } else assert.ok(g.nextHand());
+    }
+    assert.equal(g.scores.filter((s) => s >= g.target).length, 1);
+    wins += g.winner === 0;
+  }
+  assert.ok(wins > 35 && wins < 85, `an even match: ${wins} of 120`);
+});
+
+test("cribbage: the computer beats someone playing any card, and never uses your hand", () => {
+  let wins = 0;
+  for (let seed = 0; seed < 100; seed++) {
+    const random = seeded(seed + 500), g = new Cribbage({ random });
+    while (g.phase !== "over") {
+      if (g.phase === "crib") { g.toCrib(0, g.hands[0].slice(0, 2)); g.toCrib(1, g.chooseCrib(1)); }
+      else if (g.phase === "play") {
+        if (g.full) { g.nextCount(); continue; }
+        if (g.turn) {
+          const card = g.choose(), real = g.hands[0];
+          g.hands[0] = real.map(() => -1); // the same choice without seeing them
+          assert.equal(g.choose(), card);
+          g.hands[0] = real;
+          g.play(card);
+        } else g.play(g.legal()[0]);
+      } else if (g.phase === "show") g.showNext(); else g.nextHand();
+    }
+    wins += g.winner;
+  }
+  assert.ok(wins >= 85, `${wins} of 100`);
 });

@@ -1,7 +1,7 @@
 {
   "name": "BearCat Cards",
   "short_name": "BearCat Cards",
-  "description": "Solitaire, Gin Rummy, Blackjack and Hearts, with beautiful photos on the cards and the table.",
+  "description": "Solitaire, Gin Rummy, Blackjack, Hearts and Cribbage, with beautiful photos on the cards and the table.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

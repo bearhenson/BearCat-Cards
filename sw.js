@@ -2,7 +2,7 @@
 // Every file comes from one saved set, so old and new files are never mixed.
 // A new version number below makes the browser save a whole new set in the
 // background; the game uses it from the next time it's opened.
-const CACHE = "bearcat-cards-v7";
+const CACHE = "bearcat-cards-v8";
 const FILES = [
   "./",
   "index.html",
@@ -16,6 +16,7 @@ const FILES = [
   "gin-engine.js",
   "blackjack-engine.js",
   "hearts-engine.js",
+  "cribbage-engine.js",
   "table.js",
   "solitaire.js",
   "versus.css",
@@ -24,6 +25,7 @@ const FILES = [
   "jazz.js",
   "zen-sound.js",
   "music.js",
+  "sounds.js",
   "look.js",
   "my-pictures.js",
   "games.js",

@@ -116,6 +116,13 @@ header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
 .sol-results span { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
 .sol-results b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 
+.sol-confetti { position: absolute; inset: 0; z-index: 600; width: 100%; height: 100%; pointer-events: none; }
+.sol-friends { display: flex; justify-content: center; gap: 10px; margin: -4px 0 18px; }
+.sol-friends .vs-portrait { --a: 58px; animation: hop 0.62s ease-in-out infinite alternate; }
+.sol-friends .vs-portrait:nth-child(2) { --a: 70px; margin-top: -10px; animation-delay: -0.4s; }
+.sol-friends .vs-portrait:nth-child(3) { animation-delay: -0.2s; }
+@keyframes hop { from { transform: translateY(5px) rotate(-5deg); } to { transform: translateY(-9px) rotate(5deg); } }
+
 /* ---------- Phones on their side: the bars stand down the two sides ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   .sol-table { flex-direction: row; }
@@ -136,5 +143,7 @@ header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
   .sol-sheet-card { width: min(640px, 100%); display: flex; align-items: center; gap: 24px; padding: 16px 22px; }
   .sol-sheet-card > * { flex: 1; }
   .sol-sheet-actions { gap: 6px; }
+  .sol-friends { margin-bottom: 12px; }
+  .sol-friends .vs-portrait, .sol-friends .vs-portrait:nth-child(2) { --a: 44px; margin-top: 0; }
   .sol-sheet-actions .btn { min-height: 46px; margin: 0; font-size: 1rem; }
 }

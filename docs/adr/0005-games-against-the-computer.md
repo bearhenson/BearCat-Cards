@@ -14,9 +14,10 @@ House rules where families differ:
 - **Gin Rummy:** whoever goes first may take the face-up card or draw. Gin and an undercut are each worth 25 extra, and the loser of a hand goes first in the next.
 - **Blackjack:** one deck, shuffled for every hand. Bruno stands on every 17, a blackjack pays 3 to 2, and a pair can be split once.
 - **Hearts:** pass left, right, across, then keep. No points on the first trick, and shooting the moon gives the others 26 each.
+- **Cribbage** (added later the same day): two players, to 61 or 121. The first dealer is random, every point is counted for you, and the game ends the moment someone reaches the target. Winning by 31 or more is a skunk, which is only for bragging.
 
 ## Consequences
 - Another game against the computer gets photos, music, credits, instructions and hints without new code for them.
-- A change to `table.js` reaches all seven games, so check a solitaire game and a computer game after one.
+- A change to `table.js` reaches every game, so check a solitaire game and a computer game after one.
 - The computer has one level of skill. Easier or harder players would be new work.
 - Leaving the table ends the game, Blackjack chips included.

@@ -6,13 +6,13 @@ Notion is the master. Apply Scott's shared DESIGN-STANDARD.md in Project Docs un
 Scott, and anyone Scott shares it with, who want a relaxed card game. The main action is playing: from the home page it's one tap.
 
 ## Personality and delight
-A friendly bear and cat at a beautiful card table. The cards are the heart of it: ivory with serif numbers, fine gold lines, bear kings, cat queens, bearcat jacks and a paw print in every ace. The picture belongs on the back, like a souvenir deck. Cards fly out when dealt, a card with nowhere to go gives a small shake, streaks and finished suits get a cheer, and a win sends the deck bouncing off the table. Against the computer you sit down with friends: Cleo the cat, Bruno the bear and Binx the bearcat.
+A friendly bear and cat at a beautiful card table. The cards are the heart of it: ivory with serif numbers, fine gold lines, bear kings, cat queens, bearcat jacks and a paw print in every ace. The picture belongs on the back, like a souvenir deck. Cards fly out when dealt, a card with nowhere to go gives a small shake, streaks and finished suits get a cheer, and a win brings confetti, a fanfare, three hopping friends and the deck bouncing off the table. Cards make small, soft sounds as they shuffle, deal, turn and land. Against the computer you sit down with friends: Cleo the cat, Bruno the bear and Binx the bearcat.
 
 ## Key flows and feedback
 - **Play:** pick a game from its picture, choose a level, play. The last choices are remembered.
 - **Learn:** the first time a game is played, How to play opens over the table: the goal, three illustrated steps and a few tips. It's also on the home page and in the pause menu.
-- **Against the computer:** one line on the table always says whose turn it is and what to do. In Gin, matched cards turn gold and the card just drawn has a ring. In Hearts, cards that can't be played are darker. The computer waits a moment before each card so play is easy to follow, and waits while the game is paused. There's no undo, because it would show hidden cards.
-- **Make it yours:** one panel with Backs, Faces, Table and Music, and a live preview. It opens from the home page or a game, changes apply straight away, and the clock waits. Backs and tables use the same picker: Nature, Space or My pictures.
+- **Against the computer:** one line on the table always says whose turn it is and what to do. In Gin, matched cards turn gold and the card just drawn has a ring. In Hearts, cards that can't be played are darker. In Cribbage, the pegs move on a wooden board, and each hand's points are counted for you and explained. The computer waits a moment before each card so play is easy to follow, and waits while the game is paused. There's no undo, because it would show hidden cards.
+- **Make it yours:** one panel with Backs, Faces, Table and Sound, and a live preview. It opens from the home page or a game, changes apply straight away, and the clock waits. Backs and tables use the same picker: Nature, Space or My pictures, which keeps every photo chosen so it can be used again.
 - **Credits:** the photographer is named under the picker and in a small label on the table. The label opens Photo credits, with a link to every photo and photographer.
 - **Stuck, lost or won:** Hint points at a helpful move and says so in words. In solitaire, running out of moves offers undo, the same deal or a new one. Spider says why it can't deal when a column is empty.
 - **No connection:** cards and table fall back to the drawn back and felt, the player's own pictures and the music still work, and a message says how to try again.
@@ -23,12 +23,22 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 ## Accessibility and acceptance
 - Everything can be played from the keyboard, with visible focus. Panels take the focus and give it back.
 - Cards say their names to screen readers, with the photo's title where there is one. Hints, cheers and messages are announced.
-- Reduce Motion turns off the flying cards and the bouncing win.
+- Reduce Motion turns off the flying cards, the confetti and the bouncing win.
 - Suits differ by shape as well as color.
 - On a photo table, the bars and empty piles get a dark tint so the writing stays readable over any picture.
 - Buttons are at least 44 pixels. Cards can't always be: on an iPhone 13 mini held upright they're about 48 pixels wide in Klondike and Golf, 41 in TriPeaks and 32 in Spider, because ten columns have to fit. Sideways, Spider's cards are about 45. In a Hearts hand of 13, cards overlap: about 50 pixels of each show upright and about 42 sideways.
 
 ## Review evidence and open issues
+**23 December 2026, Cribbage, sounds, celebration and My pictures (local, not released), in a desktop browser with emulated sizes, not real devices:**
+- Seen: Cribbage at 375 × 629, 734 × 331, 744 × 1133 and 1133 × 744, and on a photo table at 375 × 629. The home page at 375 × 629, 734 × 331, 744 × 1133 and 1280 × 800.
+- A script played four whole Cribbage games at 375 × 629, sped up, with no errors and every card on screen. A card can be chosen for the crib from the keyboard.
+- Music: on the plain http Wi-Fi address, Garden Lo-fi and Still Water both play. Levels were measured, not judged by ear.
+- Card sounds: each one measured without distortion, and Klondike's shuffle, deal, turn and win each make theirs. Pausing, resizing and changing the look stay quiet.
+- The celebration after winning at Klondike and Cribbage. With Reduce Motion simulated, there's no confetti.
+- My pictures: photos from Nature, Space and a file were still there after a reload, and were used again on the backs, the table and the faces. Removing one works, and photos that can't load show a message.
+- After the shared table changed, a script played a few moves of all the other games with no errors.
+- 55 automated tests pass, including 120 whole Cribbage games the computer plays against itself.
+
 **23 December 2026, Gin Rummy, Blackjack and Hearts (local, not released), in a desktop browser with emulated sizes, not real devices:**
 - Seen: all three games at 375 × 629, 734 × 331, 744 × 1133 and 1133 × 744; the home page at 375 × 629, 734 × 331, 744 × 1133 and 1280 × 800; Hearts at 1280 × 800.
 - Seen at 375 × 629: How to play for all three, winning at Hearts, and running out of Blackjack chips. On a photo table: Gin and Hearts both ways up on the phone.
@@ -49,7 +59,7 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 
 **Not checked yet:**
 - iPhone 13 mini, iPad mini 6 and MacBook Air in Safari, including the safe areas around the notch.
-- How the music sounds to a person.
+- How the music and card sounds sound to a person, and what an iPhone plays with its silent switch on.
 - Playing offline and from the Home Screen: the test browser wouldn't start the offline support.
 - VoiceOver, larger text and Reduce Motion, in any game.
 - Every contrast pair measured.

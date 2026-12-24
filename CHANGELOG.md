@@ -5,6 +5,10 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 ## 2026-12-23
 
 ### Added
+- Cribbage against Binx the bearcat, with a pegging board, hints and illustrated instructions.
+- My pictures keeps every photo you choose for the backs or the table, from Unsplash, NASA or your own library, to use again.
+- Card sounds for shuffling, dealing, turning and moving cards, with an on and off switch.
+- Winning brings confetti, a fanfare and a count of your wins at that game.
 - Three games against the computer: Gin Rummy with Cleo the cat, Blackjack with Bruno the bear, and Hearts with Cleo, Bruno and Binx the bearcat. Each has hints and illustrated instructions.
 - Three more solitaire games: TriPeaks, Golf and Spider, each with its own levels or scoring, hints and undo.
 - How to play: illustrated instructions for every game.
@@ -20,3 +24,6 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 - Photos go on the backs of the cards, starting with a sunset lake. Photos on the faces are a choice.
 - One panel, Make it yours, for the backs, faces, table and music, with a live preview. It replaces choosing a Standard, NASA or Zen deck.
 - On a phone held sideways, the buttons and scores sit at the two sides, so the cards are bigger.
+
+### Fixed
+- Garden Lo-fi and Still Water were silent when the game was opened over Wi-Fi from another device, and the other mixes were missing their rain, waves and birdsong there.

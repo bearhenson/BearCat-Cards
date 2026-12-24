@@ -12,4 +12,4 @@ We copied Rattle's jazz (`src/ui/music.js`, here `jazz.js`) and Pale Blue · Web
 - Nothing to download or license, and the music works offline.
 - Any later game here can use the same music.
 - A fix to the sound in Rattle or Pale Blue · Web has to be copied here by hand.
-- The Zen sounds need a secure page (https or localhost). Elsewhere only the jazz plays.
+- The Zen sounds were written for a secure page (https or localhost). On a plain http page, `music.js` runs the same file an older way that browsers still support, so every mix plays there too.

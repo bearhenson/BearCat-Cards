@@ -45,14 +45,16 @@
   }
   function saved(key) { try { return JSON.parse(load(key)); } catch { return null; } }
   const withFile = async (p) => (p.src ? p : { ...p, src: await cardFile(p) });
+  const keep = (p) => { if (p.source !== "mine") MyPictures.keep(p); };
 
   async function restore() {
     felt = FELTS[load("felt")] ? load("felt") : "green";
     showTable();
     await MyPictures.ready;
     const wasTable = unpack(saved("table"));
-    if (wasTable) lay(wasTable, false);
+    if (wasTable) { keep(wasTable); lay(wasTable, false); }
     const wasBack = load("back") === null ? checkPhoto(LAKE, LAKE.cat) : unpack(saved("back"));
+    if (wasBack && load("back") !== null) keep(wasBack);
     // Offline these stay as they are, and come back next time.
     if (wasBack) withFile(wasBack).then((p) => { if (!picked) { back = p; changed(); } }, () => {});
     if (faces !== "none") {
@@ -64,23 +66,27 @@
   }
 
   // ---------- Changing things ----------
-  function setBack(p) { picked = true; back = p; save("back", JSON.stringify(p && pack(p))); changed(); }
+  function setBack(p) { picked = true; back = p; if (p) keep(p); save("back", JSON.stringify(p && pack(p))); changed(); }
 
   function showTable() {
     document.body.dataset.felt = felt;
     document.body.classList.toggle("photo-table", !!table);
     document.body.style.setProperty("--table-photo", table ? `url(${JSON.stringify(tableFile(table))})` : "none");
   }
-  const tableFile = (p) => (p.source === "mine" ? p.src : sized(p, 2400));
+  // Only Unsplash makes any size we ask for.
+  const tableFile = (p) => (p.source === "unsplash" ? sized(p, 2400) : p.src);
   /** Puts a photo on the table once it has loaded. False if it couldn't. */
-  async function lay(p, keep = true) {
+  async function lay(p, chosen = true) {
     const mine = ++turn;
     const img = new Image();
-    img.src = tableFile(p);
-    try { await img.decode(); } catch { return mine !== turn; }
+    try {
+      if (p.source === "nasa") p = await withFile(p);
+      img.src = tableFile(p);
+      await img.decode();
+    } catch { return mine !== turn; }
     if (mine !== turn) return true;
     table = p;
-    if (keep) save("table", JSON.stringify(pack(p)));
+    if (chosen) { keep(p); save("table", JSON.stringify(pack(p))); }
     showTable();
     changed();
     return true;
@@ -127,6 +133,15 @@
     return o;
   }
 
+  /** Gets the card-size file of a photo in My pictures; the grid shows it once it's here. */
+  function bring(p) {
+    if (p.src || p.coming || p.lost) return;
+    p.coming = true;
+    withFile(p).then(({ src }) => { p.src = src; }, () => { p.lost = true; })
+      .then(() => { p.coming = false; dispatchEvent(new Event("offer")); });
+  }
+  const lookAgain = () => MyPictures.list.forEach((p) => { p.lost = false; });
+
   const failed = (kind, source) => !!offers[`${kind} ${source}`]?.failed; // worth another try
 
   /** The three places photos come from, as a row of buttons. */
@@ -149,8 +164,10 @@
       if (!kept) notes.push("This browser can't save pictures, so they'll be here until you close it.");
       if (notes.length || !added.length) say(notes.join(" "));
     });
-    return make("label", "tile add", icon("plus"), "Add pictures", input);
+    return make("label", "tile add", icon("plus"), "Add your own", input);
   }
+
+  const ABOUT_MINE = "Every picture you choose is kept here to use again. Your own never leave this device.";
 
   function note(cls) {
     const el = make("p", cls);
@@ -163,6 +180,7 @@
     const isTable = kind === "table";
     const chosen = () => (isTable ? table : back);
     let source = chosen() ? familyOf(chosen()) : "zen";
+    lookAgain();
     const grid = make("div", `tiles ${kind}`);
     grid.setAttribute("role", "group");
     grid.setAttribute("aria-label", isTable ? "Table" : "Card back");
@@ -190,7 +208,8 @@
         : [tile(Cards.back(), "BearCat paw", !now, () => setBack(null))];
       let list, waiting = 0, lost = false;
       if (source === "mine") {
-        list = MyPictures.list;
+        list = MyPictures.list.filter((p) => !p.lost);
+        lost = list.length < MyPictures.list.length;
         tiles.push(adder(say, ([p]) => { message = ""; use(p); }));
       } else {
         ({ list, waiting, failed: lost } = offer(kind, source));
@@ -198,10 +217,16 @@
         list = list.slice(0, isTable ? 12 : 11); // full rows, with the built-in ones
       }
       for (const p of list) {
+        if (!p.src && !(isTable && p.source === "unsplash")) {
+          bring(p);
+          tiles.push(make("span", "tile wait"));
+          continue;
+        }
         const img = make("img");
         img.alt = "";
         img.referrerPolicy = "no-referrer";
-        img.src = isTable && p.source !== "mine" ? sized(p, 400) : p.src;
+        img.loading = "lazy";
+        img.src = isTable && p.source === "unsplash" ? sized(p, 400) : p.src;
         const face = isTable ? img : Cards.back(p.src);
         const nth = p.source === "mine" ? ` ${MyPictures.list.indexOf(p) + 1}` : "";
         const b = tile(face, p.title + nth, p.id === now?.id, () => use(p));
@@ -215,15 +240,16 @@
       more.disabled = waiting > 0;
 
       if (message) caption.replaceChildren(message);
-      else if (lost) caption.replaceChildren("Couldn't get the photos. Check the internet connection, then tap More photos.");
-      else if (now?.source === "mine") {
-        caption.replaceChildren("Your picture, kept only on this device. ", button("text-btn", "Remove it", () => remove(now)));
-      } else if (now) caption.replaceChildren(creditLine(now));
-      else if (source === "mine") caption.replaceChildren("Your pictures stay on this device. Nobody else can see them.");
+      else if (lost) caption.replaceChildren(source === "mine" ? "Some of your photos need an internet connection. They'll be back." : "Couldn't get the photos. Check the internet connection, then tap More photos.");
+      else if (now && source === "mine") {
+        caption.replaceChildren(now.source === "mine" ? "Your picture, kept only on this device. " : creditLine(now), " ", button("text-btn", "Remove it", () => remove(now)));
+      } else if (now?.source === "mine") caption.replaceChildren("Your picture, kept only on this device.");
+      else if (now) caption.replaceChildren(creditLine(now), ...(MyPictures.list.some((p) => p.id === now.id) ? [" · Kept in My pictures"] : []));
+      else if (source === "mine") caption.replaceChildren(ABOUT_MINE);
       else caption.replaceChildren(isTable ? FELTS[felt] : "The BearCat paw");
     }
     draw();
-    return { draw, parts: [make("div", "row", sources(source, (s) => { source = s; message = ""; if (failed(kind, s)) offer(kind, s, true); draw(); }), more), grid, caption] };
+    return { draw, parts: [make("div", "row", sources(source, (s) => { source = s; message = ""; lookAgain(); if (failed(kind, s)) offer(kind, s, true); draw(); }), more), grid, caption] };
   }
 
   async function remove(p) {
@@ -240,14 +266,20 @@
 
   /** Classic faces, or photos on some or all of them. */
   function facePicker() {
-    let source = set.length ? familyOf(set[0]) : "zen";
+    const theirs = () => (!set.length ? "zen" : set.every((p) => MyPictures.list.some((m) => m.id === p.id)) ? "mine" : familyOf(set[0]));
+    let source = theirs();
     const about = note("caption");
     const cards = make("div", "face-cards small");
     let message = "";
     const say = (text) => { message = text; draw(); };
     async function fill(fresh) {
       message = "";
-      if (source === "mine") { if (MyPictures.list.length) putOnFaces(MyPictures.list); else draw(); return; }
+      if (source === "mine") {
+        const list = (await Promise.all(MyPictures.list.slice(0, 24).map((p) => withFile(p).catch(() => null)))).filter(Boolean);
+        if (source !== "mine") return;
+        if (list.length) putOnFaces(list); else draw();
+        return;
+      }
       const from = source, o = offer("card", source, fresh || failed("card", source));
       draw();
       await o.ready;
@@ -265,10 +297,10 @@
       if (!photos) return;
       const o = source === "mine" ? null : offers["card " + source];
       const loading = o && o.waiting > 0;
-      const ours = set.length && familyOf(set[0]) === source;
+      const ours = set.length && theirs() === source;
       mixer.disabled = more.disabled = !!loading;
       const focus = [...cards.children].indexOf(document.activeElement);
-      const tiles = source === "mine" ? [adder(say, () => putOnFaces(MyPictures.list))] : [];
+      const tiles = source === "mine" ? [adder(say, () => fill(false))] : [];
       if (loading) tiles.push(...Array.from({ length: 12 }, () => make("span", "tile wait")));
       else if (ours) {
         for (let face = 51; face >= 0; face--) {
@@ -283,7 +315,7 @@
       if (focus >= 0) cards.children[focus]?.focus();
       about.textContent = message || (loading ? `Finding photos… ${12 - o.waiting} of 12`
         : o?.failed ? "Couldn't get the photos. Check the internet connection, then tap More photos."
-          : ours ? "Tap a card to change its picture." : "Your pictures stay on this device. Nobody else can see them.");
+          : ours ? "Tap a card to change its picture." : ABOUT_MINE);
     }
     const which = choice("Card faces", [["none", "Classic", "drawn"], ["court", "J, Q, K", "photos"], ["every", "Every card", "photos"]], faces, (v) => {
       faces = v;
@@ -317,7 +349,11 @@
     const slider = make("input");
     Object.assign(slider, { type: "range", min: 0, max: 1, step: 0.05, value: Music.volume });
     slider.addEventListener("input", () => { Music.volume = Number(slider.value); });
-    return [mixes, make("label", "volume", "Volume ", slider)];
+    const sounds = choice("Card sounds", [["on", "On", ""], ["off", "Off", ""]], Sounds.on ? "on" : "off", (v) => {
+      Sounds.on = v === "on";
+      Sounds.play("shuffle");
+    });
+    return [make("div", "sounds", make("h3", "", "Card sounds"), sounds), make("h3", "", "Music"), mixes, make("label", "volume", "Music volume ", slider)];
   }
 
   function open(tab = "backs") {
@@ -340,7 +376,7 @@
     addEventListener("offer", redraw);
     showPreview();
     show(tab);
-    const tabs = choice("What to change", [["backs", "Backs"], ["faces", "Faces"], ["table", "Table"], ["music", "Music"]], tab, show);
+    const tabs = choice("What to change", [["backs", "Backs"], ["faces", "Faces"], ["table", "Table"], ["music", "Sound"]], tab, show);
     tabs.classList.add("tabs");
     panel("Make it yours", "look-panel", make("div", "look", make("div", "look-top", tabs, preview), scroll), () => {
       removeEventListener("look", redraw);

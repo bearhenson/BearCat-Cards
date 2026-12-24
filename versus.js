@@ -1,7 +1,8 @@
 /* The games against the computer, on the shared table (table.js): Gin Rummy
-   with Cleo the cat, Blackjack with Bruno the bear dealing, and Hearts with both
-   of them and Binx the bearcat. The rules and the computer's choices are in
-   gin-engine.js, blackjack-engine.js and hearts-engine.js.
+   with Cleo the cat, Blackjack with Bruno the bear dealing, Cribbage with Binx
+   the bearcat, and Hearts with all three. The rules and the computer's choices
+   are in gin-engine.js, blackjack-engine.js, cribbage-engine.js and
+   hearts-engine.js.
 
      Versus.open({ game: "gin", onClose() {} });
 
@@ -90,7 +91,7 @@
      *  game it was waiting for is gone. */
     async beat(ms) {
       const { run } = this;
-      for (let left = ms; left > 0;) {
+      for (let left = ms + Math.max(0, (this.ready || 0) - performance.now()); left > 0;) { // once the cards are dealt
         await wait(Math.min(left, 100));
         if (run !== this.run) return false;
         if (this.sheet.hidden && !document.querySelector("dialog[open]") && document.visibilityState === "visible") left -= 100;
@@ -140,10 +141,15 @@
       const active = document.activeElement;
       const focused = this.felt.contains(active);
       const places = this.places();
+      let sound = "";
       clearTimeout(this.settle);
       this.cards.forEach((el, card) => {
         const p = places.get(card) || { ...this.layout.away, off: true };
         const to = `translate(${p.x}px, ${p.y}px) scale(${p.s || 1})`;
+        if (!p.off && el.classList.contains("off")) sound = "deal";
+        else if (el.classList.contains("up") !== !!p.up && !p.off) sound ||= "flip";
+        else if (el.at !== to) sound ||= "move";
+        el.at = to;
         // Cards on the move pass over the ones that aren't.
         el.dataset.z = p.z || 0;
         el.style.zIndex = (p.z || 0) + (el.style.transform !== to && !p.off ? 150 : 0);
@@ -156,6 +162,7 @@
         el.setAttribute("aria-hidden", String(!p.tap && (!p.up || !!p.off)));
         el.setAttribute("aria-label", p.label || (p.up ? Look.label(card) : "Face-down card"));
       });
+      this.hear(sound);
       this.settle = setTimeout(() => this.cards.forEach((el) => { el.style.zIndex = el.dataset.z; }), 320);
       this.stats.forEach(({ value, el }) => { el.textContent = value(this.game, this); });
       this.showButtons();
@@ -195,8 +202,9 @@
       return spots;
     }
 
-    /** The end of a whole game: the cards leap away if you won. */
+    /** The end of a whole game: a party if you won. */
     async finale(won, title, content, again = "Play again") {
+      if (won) content = [...this.party(), ...content];
       if (won && !calm()) {
         const { W, w } = this.layout;
         this.cards.forEach((el) => el.classList.remove("off", "dim", "meld", "fresh"));
@@ -356,6 +364,7 @@
         cards.setAttribute("aria-label", `Matched: ${[...melds.flat(), ...laid].map(nameOf).join(", ") || "none"}. Unmatched: ${rest.map(nameOf).join(", ") || "none"}.`);
         return make("div", "vs-shown", make("h3", "", this.name(who), make("small", "", `${dead} unmatched${laid.length ? `, ${laid.length} laid off` : ""}`)), cards);
       });
+      if (won && g.winner === null) Sounds.play("cheer");
       const why = r.gin ? ", with 25 for gin" : r.undercut ? ", with 25 for the undercut" : "";
       const line = r.winner === null ? "Nobody scores. Deal again!" : `${won ? "You score" : "Cleo scores"} ${r.points}${why}.`;
       const scores = make("div", "sol-results", ...[0, 1].map((who) => make("div", "", make("span", "", this.name(who)), make("b", "", String(g.scores[who])))));
@@ -456,6 +465,8 @@
       this.clearHint();
       this.dealt = 0;
       this.render();
+      Sounds.play("shuffle");
+      if (!(await this.beat(calm() ? 0 : 450))) return;
       while (this.dealt < 4) {
         if (!(await this.beat(calm() ? 100 : 260))) return;
         this.dealt++;
@@ -477,11 +488,12 @@
         if (!(await this.beat(800))) return;
       } while (g.dealerStep());
       this.result = this.outcome();
+      if (g.net > 0) Sounds.play("cheer", 0.15);
       this.render();
       if (g.chips >= Blackjack.GOAL && !this.cheered) {
         if (!(await this.beat(1800)) || g.phase !== "bet" || this.cheered) return; // already on the next hand: cheer after it
         this.cheered = true;
-        this.showSheet("You made 1,000! 🎉", [make("p", "", `You started with ${Blackjack.START} chips, and now you have ${g.chips.toLocaleString()}.`)], [
+        this.showSheet("You made 1,000! 🎉", [...this.party(), make("p", "", `You started with ${Blackjack.START} chips, and now you have ${g.chips.toLocaleString()}.`)], [
           ["", "Keep playing", () => this.resume()],
           ["soft", "New game", () => this.newGame()],
           ["quiet", "Choose another game", () => this.close()],
@@ -677,6 +689,7 @@
         this.finale(first, first ? (best.length > 1 ? "A tie for first! 🎉" : "You won! 🎉") : `${names} ${best.length > 1 ? "win" : "wins"} this game`, [make("p", "", "The lowest score wins."), table]);
         return;
       }
+      if (moon === 0 || (moon === null && points[0] === 0)) Sounds.play("cheer");
       const title = moon !== null ? (moon ? `${this.name(moon)} shot the moon!` : "You shot the moon! 🌙") : points[0] === 0 ? "Not a single point!" : `You took ${plural(points[0], "point")}`;
       const line = moon !== null ? "All 26 points in one hand: everyone else gets 26." : `First to ${g.target} ends the game, and the lowest score wins.`;
       this.showSheet(title, [make("p", "", line), table], [
@@ -686,7 +699,253 @@
     }
   }
 
-  const KINDS = { gin: GinTable, blackjack: BlackjackTable, hearts: HeartsTable };
+  // ---------- Cribbage ----------
+  /** A cribbage board: two lanes each, out along the top and back underneath,
+   *  to the last hole on the left. The back peg shows where you came from. */
+  class Board {
+    constructor(target) {
+      this.half = (target - 1) / 2;
+      this.target = target;
+      this.el = make("div", "vs-board");
+      this.el.setAttribute("aria-hidden", "true"); // the scores are in the bar above
+    }
+    size(W, H) {
+      const { half } = this, groups = Math.floor((half - 1) / 5);
+      this.step = (W - 16) / (half + groups * 0.6 + 2.4);
+      this.lane = H / 5;
+      const r = Math.min(this.step * 0.3, this.lane * 0.24), holes = [];
+      for (const who of [0, 1]) for (let n = 1; n < this.target; n++) holes.push(this.hole(who, n));
+      const end = this.hole(0, this.target);
+      const dot = ({ x, y }, size) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${size.toFixed(1)}"/>`;
+      this.el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${holes.map((h) => dot(h, r)).join("")}<g class="end">${dot(end, r * 1.8)}</g></svg>`;
+      this.pegs = [0, 1].flatMap((who) => [0, 1].map((front) => {
+        const peg = make("i", `peg p${who}${front ? "" : " back"}`);
+        peg.style.setProperty("--s", `${Math.max(8, Math.min(13, this.step * 1.35)).toFixed(1)}px`);
+        this.el.append(peg);
+        return { peg, who, front };
+      }));
+    }
+    /** Where hole n is. 0 is just before the start. */
+    hole(who, n) {
+      const { half, step, lane } = this, along = (i) => 8 + step * (i + 0.5 + 0.6 * (i && 1 + Math.floor((i - 1) / 5)));
+      if (n >= this.target) return { x: along(0), y: lane * 3.5 };
+      const back = n > half;
+      return { x: along(back ? this.target - n : n), y: lane * ((back ? 3 : 1) + who) };
+    }
+    show(g) {
+      this.pegs?.forEach(({ peg, who, front }) => {
+        const { x, y } = this.hole(who, front ? g.scores[who] : g.before[who]);
+        peg.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      });
+    }
+  }
+
+  class CribbageTable extends Versus {
+    seats() { return [null, BINX]; }
+
+    buildTable() {
+      super.buildTable();
+      this.tags = [0, 1].map(() => make("span", "vs-tag")); // the count, and whose crib it is
+      this.felt.append(...this.tags);
+    }
+
+    newGame() {
+      this.board?.el.remove();
+      this.board = new Board(Games.optionOf(this.id));
+      this.felt.prepend(this.board.el);
+      super.newGame();
+    }
+
+    layOut(W, H, side, plate) {
+      const top = plate.h - 12, say = side ? 28 : 42, lift = 14, tag = 16;
+      // On a phone on its side the board goes beside Binx, and otherwise beneath.
+      const boardH = side ? 54 : W >= 700 ? 74 : 52, under = side ? 0 : boardH + 10;
+      const w = Math.min(W / 3.85, (H - top - under - tag - say - lift - 16) / 2 / SHAPE, WIDEST), h = w * SHAPE;
+      const boardW = side ? W - plate.w - 150 : Math.min(W, 860);
+      const room = Math.max(0, H - top - under - tag - say - lift - 16 - h * 2);
+      const midY = top + under + 6 + room * 0.4, handY = H - h, sayY = handY - lift - say - room * 0.15;
+      this.put(this.plates[1].el, 0, 0, plate.w, top);
+      this.put(this.board.el, side ? W - boardW : (W - boardW) / 2, side ? 6 : top + 6, boardW, boardH);
+      this.board.size(boardW, boardH);
+      this.put(this.prompt, 0, sayY, W, say);
+      const s = 0.6, gap = Math.max(10, w * 0.16), pad = Math.max(0, (W - w * 7.2) / 2);
+      const line = [pad + w + gap, W - pad - w * s * 1.35 - gap];
+      this.put(this.actions, line[0], midY, line[1] - line[0], h);
+      return { w, h, W, rows: 1, handY, plate, s, line, midY, deck: { x: pad, y: midY }, crib: { x: W - pad - w * s * 1.35, y: midY + h * (1 - s) / 2 }, away: { x: pad, y: midY } };
+    }
+
+    begin() {
+      this.chosen = [];
+      this.settling = false; // while the starter is turned over
+      this.counting = null; // the hand being counted: "you", "Binx" or the crib
+      this.fresh();
+      this.flyOut(this.game.hands[1 - this.game.dealer].flatMap((c, i) => [c, this.game.hands[this.game.dealer][i]]), this.layout.deck);
+    }
+
+    get mine() { return !this.settling && this.game.phase === "play" && !this.game.full && this.game.turn === 0; }
+    get canHint() { return this.game.phase === "crib" || this.mine; }
+    get cribName() { return this.game.dealer ? "Binx's crib" : "Your crib"; }
+
+    places() {
+      const g = this.game, { w, h, W, plate, s, line, midY, deck, crib } = this.layout, m = new Map();
+      const choosing = g.phase === "crib", showing = ["show", "done", "over"].includes(g.phase);
+      const legal = this.mine ? g.legal() : null;
+      const byRank = (a, b) => a % 13 - b % 13 || a - b;
+      g.deck.forEach((c, i) => m.set(c, { ...deck, z: i, deep: i < g.deck.length - 3 }));
+      if (g.starter !== null) m.set(g.starter, { ...deck, z: 60, up: true, label: `The starter: ${nameOf(g.starter)}` });
+      const hand = [...(showing ? g.kept[0] : g.hands[0])].sort(byRank);
+      this.handSpots(hand.length, (i) => this.chosen.includes(hand[i])).forEach((spot, i) => {
+        const c = hand[i], can = choosing || !!legal?.includes(c);
+        m.set(c, { ...spot, up: true, tap: can, dim: !!legal && !can, meld: this.counting === 0, picked: choosing ? this.chosen.includes(c) : undefined });
+      });
+      // Binx's cards: face down, until they're counted.
+      const theirs = [...(showing ? g.kept[1] : g.hands[1])].sort(showing ? byRank : (a, b) => a - b), ts = Math.min(0.62, (plate.h - 16) / h);
+      theirs.forEach((c, i) => m.set(c, { x: plate.w + 4 + i * Math.min(w * ts * (showing ? 0.8 : 0.5), 30 + W * 0.02), y: 2, s: ts, z: 40 + i, up: showing, meld: this.counting === 1 }));
+      // The crib, face down until the end; then it takes the middle of the table.
+      const open = this.counting === 2;
+      const middle = open ? rowSpots(4, w, line[0], W, w * 0.72) : rowSpots(g.line.length, w, ...line, w * (w < BIG ? 0.7 : 0.56));
+      (open ? [...g.crib].sort(byRank) : g.crib).forEach((c, i) => m.set(c, open ? { x: middle[i], y: midY, z: 70 + i, up: true, meld: true } : { x: crib.x + i * w * s * 0.1, y: crib.y, s, z: 30 + i }));
+      if (!open) g.line.forEach(({ who, card }, i) => m.set(card, { x: middle[i], y: midY + (who ? -1 : 1) * Math.min(8, h * 0.06), z: 70 + i, up: true, label: `${this.name(who)} played the ${nameOf(card)}` }));
+
+      const put = (el, text, x, y, cls = "") => { el.textContent = text; el.hidden = !text; el.className = `vs-tag ${cls}`; el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; };
+      put(this.tags[0], g.phase === "play" && g.line.length ? `Count ${g.total}` : "", (line[0] + line[1]) / 2, midY + h + 6, g.total === 31 || g.total === 15 ? "good" : "now");
+      put(this.tags[1], this.cribName, Math.min(crib.x + w * s * 0.65, W - 54), midY + h + 6);
+      this.board.show(g);
+      this.plates[1].el.classList.toggle("now", g.phase === "play" && !g.full && g.turn === 1);
+      return m;
+    }
+
+    todo() {
+      const g = this.game;
+      if (g.phase === "crib") return this.chosen.length < 2 ? `Choose 2 cards for ${g.dealer ? "Binx's" : "your"} crib` : "";
+      if (this.mine) return g.line.length ? `Your turn: the count is ${g.total}` : "Your turn: start a new count";
+      return g.phase === "play" && g.turn === 1 && !g.full ? "Binx is thinking…" : "";
+    }
+    buttons() {
+      const g = this.game;
+      return g.phase === "crib" && this.chosen.length === 2 ? [["main", "Put in the crib", () => this.give(), `Put these two in ${g.dealer ? "Binx's" : "your"} crib`]] : [];
+    }
+
+    tap(card) {
+      const g = this.game;
+      if (g.phase === "crib" && g.hands[0].includes(card)) {
+        this.clearHint();
+        if (this.chosen.includes(card)) this.chosen = this.chosen.filter((c) => c !== card);
+        else if (this.chosen.length < 2) this.chosen.push(card);
+        else this.shake(card);
+        this.render();
+      } else if (this.mine && g.hands[0].includes(card)) {
+        if (!g.legal().includes(card)) { this.shake(card); this.say("That would go over 31"); return; }
+        this.clearHint();
+        this.playCard(card);
+        this.playOn();
+      }
+    }
+
+    async give() {
+      const g = this.game;
+      if (!g.toCrib(1, g.chooseCrib(1)) || !g.toCrib(0, this.chosen)) return;
+      this.chosen = [];
+      this.settling = true;
+      this.clearHint();
+      this.tell();
+      this.render();
+      if (!(await this.beat(g.news ? 1800 : 900))) return;
+      this.settling = false;
+      this.playOn();
+    }
+
+    /** Says what just scored, and moves the peg. */
+    tell() {
+      const { news } = this.game;
+      if (!news) return;
+      Sounds.play("peg", 0.2);
+      Sounds.play("peg", 0.32);
+      this.say(`${upper(news.why.join(" and "))}: ${news.points} for ${news.who ? "Binx" : "you"}`, 2600);
+    }
+    playCard(card) {
+      const g = this.game, who = g.turn;
+      g.play(card);
+      if (g.news) this.tell();
+      else if (!g.full && g.turn === who && g.hands[1 - who].length) this.say(who ? "You can't add a card, so Binx goes on" : "Binx says “go”: play another");
+    }
+
+    /** Plays for Binx until it's your turn, clears full counts, then counts the hands. */
+    async playOn() {
+      const g = this.game;
+      for (;;) {
+        this.render();
+        if (g.phase === "over") { this.handOver(); return; }
+        if (g.phase === "show") { this.countHands(); return; }
+        if (g.full) {
+          if (!(await this.beat(1900))) return;
+          g.nextCount();
+        } else {
+          if (g.turn === 0) return;
+          if (!(await this.beat(g.news ? 1700 : 1000))) return;
+          this.playCard(g.choose());
+        }
+      }
+    }
+
+    /** One hand after another, with the pegs moving as they're counted. */
+    async countHands() {
+      const g = this.game;
+      while (g.phase === "show") {
+        if (!(await this.beat(700))) return;
+        const row = g.showNext();
+        this.counting = row.isCrib ? 2 : row.who;
+        this.render();
+        this.say(`${row.isCrib ? this.cribName : row.who ? "Binx's hand" : "Your hand"}: ${row.total ? plural(row.total, "point") : "nothing this time"}`, 3000);
+        if (row.total) { Sounds.play("peg", 0.2); Sounds.play("peg", 0.32); }
+        if (!(await this.beat(1900))) return;
+      }
+      this.handOver();
+    }
+
+    hint() {
+      const g = this.game;
+      if (!this.canHint) return;
+      this.clearHint();
+      if (g.phase === "crib") {
+        this.chosen = g.chooseCrib(0);
+        this.render();
+        this.say("Keep the other four: they should score best", 3500);
+      } else {
+        const card = g.choose(), scores = cribbagePegs([...g.line.map((p) => p.card), card]);
+        this.light([card]);
+        this.say(`Try the ${nameOf(card)}${scores.length ? `, for ${scores.map(([why]) => why).join(" and ")}` : ""}`);
+      }
+    }
+
+    async handOver() {
+      const g = this.game;
+      if (g.phase === "over" && !(await this.beat(1500))) return;
+      const rows = g.shown.map(({ who, isCrib, cards, parts, total }) => {
+        const face = (c) => make("span", "sample", Cards.face(c));
+        const list = make("div", "vs-cards small tiny", make("span", "vs-group", ...[...cards].sort((a, b) => a % 13 - b % 13).map(face)), make("span", "vs-group laid", face(g.starter)));
+        list.setAttribute("role", "img");
+        list.setAttribute("aria-label", `${cards.map(nameOf).join(", ")}, with the ${nameOf(g.starter)}`);
+        return make("div", "vs-shown", make("h3", "", isCrib ? this.cribName : who ? "Binx's hand" : "Your hand", make("small", "", plural(total, "point"))),
+          make("div", "vs-counted", list, make("p", "", parts.map(([what, n]) => `${what} ${n}`).join(" · ") || "Nothing this time")));
+      });
+      const scores = make("div", "sol-results", ...[0, 1].map((who) => make("div", "", make("span", "", this.name(who)), make("b", "", String(g.scores[who])))));
+      if (g.phase === "over") {
+        const won = g.winner === 0, skunk = g.target > 100 && g.scores[1 - g.winner] <= 90;
+        this.finale(won, won ? (skunk ? "You won, and it's a skunk! 🦨" : "You won! 🎉") : skunk ? "Binx wins with a skunk" : "Binx wins this game", [
+          ...(skunk ? [make("p", "", "A skunk is winning by 31 points or more.")] : []), ...rows, scores]);
+        return;
+      }
+      const mine = g.shown.filter((r) => !r.who).reduce((n, r) => n + r.total, 0);
+      this.showSheet(mine >= 12 ? `${mine} points! 🎉` : "The count", [...rows, scores], [
+        ["", "Next hand", () => { g.nextHand(); this.begin(); }],
+        ["quiet", "Choose another game", () => this.close()],
+      ]);
+      if (mine >= 12) Sounds.play("cheer");
+    }
+  }
+
+  const KINDS = { gin: GinTable, blackjack: BlackjackTable, cribbage: CribbageTable, hearts: HeartsTable };
   const openers = Object.fromEntries(Object.entries(KINDS).map(([id, Kind]) => [id, Table.opener(Kind)]));
   globalThis.Versus = {
     open: (options) => openers[options.game].open(options),

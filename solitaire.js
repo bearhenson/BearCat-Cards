@@ -123,6 +123,7 @@
 
     render() {
       const g = this.game;
+      let sound = "";
       clearTimeout(this.settle);
       Object.entries(g.piles).forEach(([name, pile]) => {
         const spots = this.spots(name);
@@ -132,6 +133,9 @@
           const up = g.isFaceUp(name, i);
           const last = i === pile.length - 1;
           const to = `translate(${spots[i].x}px, ${spots[i].y}px)`;
+          if (el.classList.contains("up") !== up) sound = "flip";
+          else if (el.at !== to) sound ||= "move";
+          el.at = to;
           // Cards on the move pass over the ones that aren't.
           el.dataset.z = under + i + 1;
           el.style.zIndex = under + i + 1 + (el.style.transform !== to ? 150 : 0);
@@ -144,6 +148,7 @@
           el.setAttribute("aria-label", up ? Look.label(this.faceOf(card)) : this.def.drawHint(g));
         });
       });
+      this.hear(sound);
       this.settle = setTimeout(() => this.cards.forEach((el) => { el.style.zIndex = el.dataset.z; }), 320);
 
       const again = !!this.def.again && !g.piles.stock.length && g.piles.waste.length > 0;
@@ -167,7 +172,7 @@
       this.render();
       const cheer = this.def.cheer?.(this.game, this.runs);
       this.runs = this.game.runs;
-      if (cheer) this.say(cheer, 1400);
+      if (cheer) { this.say(cheer, 1400); Sounds.play("cheer", 0.15); }
       if (this.game.stuck) this.outOfMoves();
     }
 
@@ -318,14 +323,15 @@
     /** The cards leap off their piles and bounce away, then the score. */
     async celebrate() {
       const run = ++this.run;
+      if (!calm()) await wait(350); // time to see the last card land
+      if (run !== this.run) return;
+      const cheers = this.party();
       if (!calm()) {
-        await wait(350);
-        if (run !== this.run) return;
         this.bounceAway(run, this.finished());
         await wait(2600);
         if (run !== this.run) return;
       }
-      this.showSheet("You won! 🎉", [this.results()], [
+      this.showSheet("You won! 🎉", [...cheers, this.results()], [
         ["", "Deal again", () => this.newGame()],
         ["quiet", "Choose another game", () => this.close()],
       ]);

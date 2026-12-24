@@ -34,14 +34,27 @@
     master = ctx.createGain();
     master.gain.value = volume;
     master.connect(ctx.destination);
-    // Two players for the Zen sounds. Without them (an old browser, or a page
-    // that isn't https or localhost) the jazz still plays.
-    layers = !ctx.audioWorklet ? Promise.resolve([]) : ctx.audioWorklet.addModule("zen-sound.js").then(() => [0, 1].map(() => {
+    // Two players for the Zen sounds.
+    layers = (ctx.audioWorklet ? ctx.audioWorklet.addModule("zen-sound.js").then(() => [0, 1].map(() => {
       const node = new AudioWorkletNode(ctx, "zen-sound", { numberOfInputs: 0, outputChannelCount: [2] });
       node.connect(master);
       return node;
-    })).catch(() => []);
+    })) : Promise.reject(new Error("no worklet"))).catch(plainLayers).catch(() => []);
     return true;
+  }
+
+  /** The same two players for a page that isn't https or localhost (a phone
+   *  trying the game over Wi-Fi), where browsers leave worklets out. */
+  async function plainLayers() {
+    const code = await (await fetch("zen-sound.js")).text();
+    let Zen;
+    new Function("AudioWorkletProcessor", "registerProcessor", "sampleRate", code)(class { port = {}; }, (_, Kind) => { Zen = Kind; }, ctx.sampleRate);
+    return [0, 1].map(() => {
+      const zen = new Zen(), node = ctx.createScriptProcessor(4096, 1, 2);
+      node.onaudioprocess = ({ outputBuffer: out }) => zen.process(null, [[out.getChannelData(0), out.getChannelData(1)]]);
+      node.connect(master);
+      return { node, port: { postMessage: (data) => zen.port.onmessage({ data }) } };
+    });
   }
 
   /** Makes what's playing match what's wanted: nothing while the page is hidden. */

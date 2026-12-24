@@ -11,14 +11,15 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 | Home page | `index.html`, `styles.css`, `app.js` | Choosing a game and its level, and opening it |
 | Games | `games.js` | Each game's name, levels, layout for any screen, and how-to-play |
 | Solitaire rules | `solitaire-engine.js`, `solo-engines.js` | Klondike, and TriPeaks, Golf and Spider. No screen, so they can be tested. All answer the same calls |
-| Rules against the computer | `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js` | The rules, the computer's choices and the hints. No screen, so whole games can be tested |
-| What every table shares | `table.js` | The bars, cards, messages, pausing, the keyboard and the bouncing win |
+| Rules against the computer | `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js`, `cribbage-engine.js` | The rules, the computer's choices and the hints. No screen, so whole games can be tested |
+| What every table shares | `table.js` | The bars, cards, messages, pausing, the keyboard and the winning celebration |
 | Solitaire table | `solitaire.js`, `solitaire.css` | One table for every solitaire game: dealing, taps, drags, hints, the clock and winning |
-| Tables against the computer | `versus.js`, `versus.css` | Taking turns, the other players, and the end of each hand in Gin Rummy, Blackjack and Hearts |
+| Tables against the computer | `versus.js`, `versus.css` | Taking turns, the other players, and the end of each hand in Gin Rummy, Blackjack, Cribbage and Hearts |
 | Cards | `cards.js`, `cards.css` | How a card is drawn, front and back, at any size |
-| Look and sound | `look.js` | The Make it yours panel (backs, faces, table, music), what was chosen, and the photo credits |
-| Pictures | `pictures.js`, `my-pictures.js` | NASA and Unsplash photos with their credits, and the player's own pictures |
-| Music | `music.js`, `jazz.js`, `zen-sound.js` | `music.js` mixes the jazz (`jazz.js`, from Rattle) with the calming sounds (`zen-sound.js`, the same file as Pale Blue · Web's). All made live, with no sound files |
+| Look and sound | `look.js` | The Make it yours panel (backs, faces, table, sound), what was chosen, and the photo credits |
+| Pictures | `pictures.js`, `my-pictures.js` | NASA and Unsplash photos with their credits, and My pictures: the player's own pictures and every photo they've chosen |
+| Music | `music.js`, `jazz.js`, `zen-sound.js` | `music.js` mixes the jazz (`jazz.js`, from Rattle) with the calming sounds (`zen-sound.js`, the same file as Pale Blue · Web's). All made live, with no sound files. On a plain http page, where browsers leave out the usual way to run the calming sounds, it runs them an older way |
+| Card sounds | `sounds.js` | Shuffling, dealing, turning, moving, pegging and winning, made live |
 | Shared pieces | `ui.js` | Buttons, icons, choices, panels and saving |
 | Offline and Home Screen | `sw.js`, `manifest.webmanifest`, `icons/` | A saved set of the app's files, always used as a whole so old and new never mix. Bump the version in `sw.js` with every change, or players won't get it; an update shows the next time the app is opened |
 | Tests | `tests/` | The rules, which pictures may be used, and the saved set of files. GitHub runs them on every pull request, and checks that the version in `sw.js` went up if the app changed (`.github/workflows/tests.yml`) |
@@ -35,8 +36,8 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 
 ## What it keeps
 All on this device, and nothing is sent anywhere:
-- `localStorage`, under names starting `bearcat-`: the game, each game's level, which instructions have been seen, the photos in use with their credits, the felt, and the music and its volume.
-- IndexedDB (`bearcat-cards`): the player's own pictures, shrunk to at most 2,000 pixels.
+- `localStorage`, under names starting `bearcat-`: the game, each game's level, which instructions have been seen, the photos in use with their credits, the felt, the card sounds, the music and its volume, and the number of wins at each game.
+- IndexedDB (`bearcat-cards`): the player's own pictures, shrunk to at most 2,000 pixels, and the details and credit of each NASA and Unsplash photo they chose. Those photos still load from the web.
 
 ## Outside services
 | Service | Used for | Key needed |

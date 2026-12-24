@@ -42,6 +42,20 @@
 .vs-tag.now { box-shadow: 0 0 0 2px var(--gold); }
 .vs-tag.good { background: var(--gold); color: #33230A; }
 
+/* The cribbage board */
+.vs-board { position: absolute; border-radius: 14px; background: linear-gradient(175deg, #C68B52, #94592C); box-shadow: 0 3px 10px rgba(8, 12, 20, 0.45), inset 0 1px 0 rgba(255, 240, 210, 0.45); }
+.vs-board svg { display: block; width: 100%; height: 100%; }
+.vs-board circle { fill: rgba(45, 20, 5, 0.62); }
+.vs-board .end circle { fill: none; stroke: #FFE3A3; stroke-width: 2; }
+.peg { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 2px 3px rgba(20, 8, 0, 0.6); transition: transform 0.7s cubic-bezier(.4, 0, .2, 1); }
+.peg.p0 { background: #C4203F; }
+.peg.p1 { background: #1F5FA8; border-radius: 3px; }
+.peg.back { opacity: 0.75; }
+.still .peg { transition: none; }
+.vs-counted { display: flex; align-items: center; gap: 10px; }
+.vs-counted .vs-cards { flex: none; flex-wrap: nowrap; }
+.sol-sheet .vs-counted p { margin: 0; font-size: 0.85rem; line-height: 1.3; }
+
 /* A photo can be any color: give the words something to stand on */
 .photo-table .vs-prompt span:not(:empty) { padding: 5px 14px; border-radius: 14px; background: rgba(12, 14, 26, 0.72); }
 .photo-table .vs-plate b, .photo-table .vs-note:not(:empty) { background: rgba(12, 14, 26, 0.72); }
