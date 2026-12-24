@@ -1,6 +1,7 @@
 # Runs the game tests on every pull request, and on main after a merge. A pull
 # request that changes the app must also change the version in sw.js, or players
-# who have the app already would never get the change.
+# who have the app already would never get the change. Main is checked too, in
+# case two pull requests raised it to the same number.
 name: Tests
 
 on:
@@ -18,10 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2 # a pull request merged into its base, and the base itself
+          fetch-depth: 2 # this commit, and main as it was before it
       - run: node --test
       - name: Check that the version in sw.js went up with the app
-        if: github.event_name == 'pull_request'
         run: |
           if git diff --quiet HEAD^1 -- . ':!*.md' ':!docs' ':!tests' ':!.github' ':!.gitignore'; then exit 0; fi
           version() { grep '^const CACHE'; }

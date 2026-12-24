@@ -128,6 +128,15 @@ test("Spider: following the hints never leads back to the same table", () => {
   }
 });
 
+test("Spider: the hint finishes a suit, even when that empties a column", () => {
+  const g = new Spider({ suits: 1, random: seeded(1) });
+  for (const name of Spider.COLUMNS) g.piles[name] = [12]; // kings
+  g.down.fill(0);
+  g.piles.t0 = [12, 11, 10, 9, 8];
+  g.piles.t1 = [7, 6, 5, 4, 3, 2, 1, 0];
+  assert.deepEqual(g.hint(), { from: "t1", count: 8, to: "t0" });
+});
+
 test("the hints play whole games by the rules, undo goes back to the deal, and some are won", () => {
   const kinds = [["TriPeaks", TriPeaks, {}], ["Golf, corner", Golf, { corner: true }], ["Golf", Golf, { corner: false }],
     ["Spider 1", Spider, { suits: 1 }], ["Spider 2", Spider, { suits: 2 }], ["Spider 4", Spider, { suits: 4 }]];
