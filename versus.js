@@ -79,7 +79,7 @@
     }
     /** Clears away the card in front, and shows the table. */
     fresh() {
-      this.sheet.hidden = true;
+      this.cover(false);
       this.quiet();
       this.relayout();
       this.hintBtn.focus({ preventScroll: true });

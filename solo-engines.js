@@ -265,6 +265,8 @@
     /** A move that joins cards up, turns one over or clears a column. */
     hint() {
       const moves = [];
+      // Columns whose last run lies on a face-down card.
+      const covering = Spider.COLUMNS.filter((name) => { const i = this.runStart(name); return i > 0 && !this.isFaceUp(name, i - 1); });
       for (const from of Spider.COLUMNS) {
         const pile = this.piles[from];
         if (!pile.length) continue;
@@ -276,6 +278,11 @@
           const same = onto !== undefined && this.suit(onto) === this.suit(pile[start]);
           const frees = start === 0 || !this.isFaceUp(from, start - 1);
           if (onto === undefined ? !(frees && start > 0) : settled && !same) continue;
+          // An empty column has to be filled again before the next deal, so
+          // clear one only to turn a card over or finish a suit. Otherwise
+          // hints go in circles.
+          const finishes = same && this.rank(topOf(pile)) === 1 && this.rank(this.piles[to][this.runStart(to)]) === 13;
+          if (start === 0 && this.piles.stock.length && !finishes && !covering.some((name) => same || name !== to)) continue;
           moves.push({ from, count: pile.length - start, to, worth: (onto === undefined ? 0 : same ? 4 : 1) + (frees ? 2 : 0) });
         }
       }

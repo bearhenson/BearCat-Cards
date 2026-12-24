@@ -113,6 +113,21 @@ test("Spider: the stock waits until no column is empty", () => {
   assert.match(g.blocked, /empty column/);
 });
 
+test("Spider: following the hints never leads back to the same table", () => {
+  for (const suits of [1, 2, 4]) {
+    for (let seed = 0; seed < 60; seed++) {
+      const g = new Spider({ suits, random: seeded(seed) });
+      const seen = new Set();
+      for (let h = g.hint(); h && !g.won; h = g.hint()) {
+        const now = JSON.stringify([g.piles, g.down]);
+        assert.ok(!seen.has(now), `${suits} suits, deal ${seed}`);
+        seen.add(now);
+        assert.ok(h.draw ? g.drawCards() : g.move(h.from, h.count, h.to));
+      }
+    }
+  }
+});
+
 test("the hints play whole games by the rules, undo goes back to the deal, and some are won", () => {
   const kinds = [["TriPeaks", TriPeaks, {}], ["Golf, corner", Golf, { corner: true }], ["Golf", Golf, { corner: false }],
     ["Spider 1", Spider, { suits: 1 }], ["Spider 2", Spider, { suits: 2 }], ["Spider 4", Spider, { suits: 4 }]];

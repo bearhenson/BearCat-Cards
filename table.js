@@ -153,12 +153,18 @@
     }
 
     // ---------- The pause and result cards ----------
+    /** Puts a card in front, or away. The table behind can't be used meanwhile. */
+    cover(on) {
+      this.sheet.hidden = !on;
+      this.table.inert = on;
+    }
+
     showSheet(title, content, actions) {
       const heading = make("h2", "", title);
       const buttons = actions.map(([cls, label, act]) => button(`btn ${cls}`, label, act));
       this.pausing = false;
       this.sheet.replaceChildren(make("div", "sol-sheet-card", make("div", "", heading, ...content), make("div", "sol-sheet-actions", ...buttons)));
-      this.sheet.hidden = false;
+      this.cover(true);
       this.keepTime();
       buttons[0].focus({ preventScroll: true });
     }
@@ -177,7 +183,7 @@
     get canResume() { return this.pausing; }
 
     resume() {
-      this.sheet.hidden = true;
+      this.cover(false);
       this.keepTime();
       this.hintBtn.focus({ preventScroll: true });
     }

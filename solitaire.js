@@ -86,7 +86,7 @@
     }
 
     showTable() {
-      this.sheet.hidden = true;
+      this.cover(false);
       this.relayout();
       this.keepTime();
       this.hintBtn.focus({ preventScroll: true });
