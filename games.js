@@ -1,7 +1,7 @@
-/* The games: what each is called, how it's laid out on any screen, and how to
-   play it. The rules are in solitaire-engine.js and solo-engines.js, and the
-   table they're played on is solitaire.js. To add a game that plays on this
-   table, write its rules and add it here. */
+/* The games: what each is called, how to play it, and for solitaire how it's
+   laid out on any screen. The rules are in the -engine files. Solitaire is
+   played on solitaire.js: to add one, write its rules and add it here. The
+   games marked `computer` are played on versus.js, which lays them out. */
 (() => {
   "use strict";
 
@@ -139,7 +139,7 @@
   const GAMES = {
     klondike: {
       name: "Klondike",
-      tagline: "The timeless classic",
+      tagline: "The classic",
       option: { label: "Turn over", choices: [[1, "1 card", "easier"], [3, "3 cards", "harder"]] },
       again: true, // the stock can be gone through more than once
       create: (draw) => new Klondike({ draw }),
@@ -208,6 +208,71 @@
       ],
       tips: ["Anything can go in an empty column, so clear one early.", "Fill every empty column before you deal a new row."],
     },
+    gin: {
+      name: "Gin Rummy",
+      tagline: "Match wits with Cleo",
+      computer: true,
+      option: { label: "Play to", choices: [[50, "50 points", "shorter"], [100, "100 points", "classic"]] },
+      create: (target) => new Gin({ target }),
+      stats: [["You", (g) => g.scores[0]], ["Cleo", (g) => g.scores[1]], ["Unmatched", (g, table) => table.unmatched]],
+      goal: "Match up your ten cards before Cleo the cat matches hers.",
+      steps: [
+        { title: "Make sets and runs", text: "Three or four of a kind, or three or more in a row in one suit. Matched cards turn gold.", cards: ["8S", "8H", "8D"] },
+        { title: "Take one, let one go", text: "Each turn, take the top card of the deck or the face-up card. Then let go of one you don't need.", cards: ["back", "5C", ">", "KD"] },
+        { title: "Knock to end the hand", text: "You can knock when your unmatched cards add up to 10 or less. Face cards count 10, aces 1.", cards: ["4H", "5H", "6H", "2S", "3C"] },
+      ],
+      tips: [
+        "Whoever has less unmatched wins the difference.",
+        "Match every card and it's gin: 25 extra points.",
+        "When someone knocks, the other player can add loose cards to the knocker's sets and runs.",
+        "Knock, and Cleo has the same or less? That's an undercut: Cleo scores the difference and 25 more.",
+      ],
+      controls: "Tap a card to pick it, then choose Discard, Knock or Gin. Hint is always there to help.",
+      picture: [...Array.from({ length: 7 }, (_, i) => [42 + i * 9, 0, 14]), [55, 26, 18], [78, 26, 18, 1], ...Array.from({ length: 7 }, (_, i) => [26 + i * 13, 58, 21, 1])],
+    },
+    blackjack: {
+      name: "Blackjack",
+      tagline: "Beat Bruno to 21",
+      computer: true,
+      create: () => new Blackjack(),
+      stats: [["Chips", (g) => g.chips.toLocaleString()], ["Your bet", (g) => g.staked || "–"], ["Goal", () => "1,000"]],
+      goal: "Get closer to 21 than Bruno the bear, without going over. Turn 500 chips into 1,000.",
+      steps: [
+        { title: "Add up your cards", text: "Face cards count 10. An ace counts 1 or 11, whichever suits you.", cards: ["KS", "7H"] },
+        { title: "Hit or stand", text: "Hit takes another card. Stand stops. Go over 21 and you lose right away.", cards: ["6D", "5S", "9C"] },
+        { title: "Then Bruno plays", text: "He takes cards until he has 17 or more. The closest to 21 wins, and a tie gives your chips back.", cards: ["9D", "back"] },
+      ],
+      tips: [
+        "An ace with a 10 or a face card is a blackjack. It pays one and a half times your bet.",
+        "Double: double your bet and take exactly one more card.",
+        "Split: make a pair into two hands, with a bet on each.",
+        "Chips are just for fun. They're never real money.",
+      ],
+      controls: "Tap a chip to bet and deal, then use the buttons. Hint tells you what the odds say.",
+      picture: [[52, 3, 25, 1], [71, 3, 25], [45, 49, 27, 1], [62, 49, 27, 1], [79, 49, 27, 1]],
+    },
+    hearts: {
+      name: "Hearts",
+      tagline: "Dodge every point",
+      computer: true,
+      option: { label: "Play to", choices: [[50, "50 points", "shorter"], [100, "100 points", "classic"]] },
+      create: (target) => new Hearts({ target }),
+      stats: [["Your points", (g) => g.totals[0]], ["This hand", (g) => g.points(0)], ["Play to", (g) => g.target]],
+      goal: "Finish with the fewest points. You play against Cleo, Bruno and Binx, everyone for themselves.",
+      steps: [
+        { title: "Pass three cards", text: "Before most hands you give away three cards you don't want, and get three back.", cards: ["KH", "AH", "QS"] },
+        { title: "Follow the suit", text: "Play the same suit as the first card if you can. The highest card of that suit takes all four.", cards: ["7C", "JC", "3C", "9D"], mark: 1 },
+        { title: "Dodge the points", text: "Each heart you take is 1 point, and the queen of spades is 13.", cards: ["2H", "9H", "QS"] },
+      ],
+      tips: [
+        "No cards in the suit? Play anything: a good time to give someone a heart.",
+        "You can't start with a heart until someone has played one.",
+        "Shoot the moon: take every heart and the queen of spades, and the others get 26 points each.",
+        "The game ends when someone reaches the target. The lowest score wins.",
+      ],
+      controls: "Tap a card to play it. The cards you can't play yet are darker. Hint is always there to help.",
+      picture: [[66, 0, 19, 1], [42, 14, 19, 1], [90, 14, 19, 1], [66, 28, 19, 1], ...Array.from({ length: 8 }, (_, i) => [24 + i * 12, 63, 18, 1])],
+    },
   };
 
   const optionOf = (id) => {
@@ -236,7 +301,7 @@
     const body = make("div", "panel-body how",
       make("p", "how-goal", make("b", "", "The goal "), g.goal), steps,
       make("div", "how-tips", make("h3", "", "Good to know"), make("ul", "", ...g.tips.map((t) => make("li", "", t)))),
-      make("p", "how-controls", icon("hint"), "Tap a card to play it, or drag it. Undo and Hint are always there to help."));
+      make("p", "how-controls", icon("hint"), g.controls || "Tap a card to play it, or drag it. Undo and Hint are always there to help."));
     UI.save("known-" + id, "yes");
     let go = false;
     const content = make("div", "panel-scroll", body);
@@ -246,7 +311,17 @@
 
   // ---------- A small picture of the game, for choosing it ----------
   function thumbnail(id) {
-    const W = 150, H = 88, g = GAMES[id].create(optionOf(id));
+    const W = 150, H = 88;
+    const draw = (shapes) => {
+      const el = UI.make("span", "game-pic");
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = `<svg viewBox="-2 -2 ${W + 4} ${H + 4}">${shapes.join("")}</svg>`;
+      return el;
+    };
+    if (GAMES[id].picture) {
+      return draw(GAMES[id].picture.map(([x, y, w, up]) => `<rect class="${up ? "up" : "down"}" x="${x}" y="${y}" width="${w}" height="${w * SHAPE}" rx="${w * 0.12}"/>`));
+    }
+    const g = GAMES[id].create(optionOf(id));
     const room = id === "klondike" || id === "spider" ? 118 : H; // as on an upright screen, with the empty part cut off
     const l = GAMES[id].layout(W, room);
     const rect = ({ x, y }, cls) => `<rect class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${l.w.toFixed(1)}" height="${l.h.toFixed(1)}" rx="${(l.w * 0.12).toFixed(1)}"/>`;
@@ -255,14 +330,11 @@
       if (!pile.length) return GAMES[id].slots.includes(name) ? rect(place, "slot") : "";
       return spots(g, l, name, room).map((s, i) => rect(s, g.isFaceUp(name, i) ? "up" : "down")).join("");
     });
-    const el = UI.make("span", "game-pic");
-    el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<svg viewBox="-2 -2 ${W + 4} ${H + 4}">${cards.join("")}</svg>`;
-    return el;
+    return draw(cards);
   }
 
   globalThis.Games = {
-    GAMES, spots, howTo, thumbnail, optionOf,
+    GAMES, SHAPE, WIDEST, wide, spots, howTo, thumbnail, optionOf,
     setOption: (id, value) => UI.save("option-" + id, String(value)),
     known: (id) => UI.load("known-" + id) === "yes",
   };

@@ -177,5 +177,13 @@
 
   const back = (photo) => (photo ? make("sol-back", picture(photo)) : make("sol-back classic"));
 
-  globalThis.Cards = { face, back, suitMark, suitOf, rankOf };
+  /** A character's head and shoulders, for a round frame. */
+  function portrait(id) {
+    const c = COURT[suitOf(id)];
+    const el = drawn("vs-portrait", `<svg viewBox="9 -6 82 82"><rect x="0" y="-10" width="100" height="100" fill="${c.tint}"/>${bust(rankOf(id), suitOf(id))}</svg>`);
+    el.setAttribute("aria-hidden", "true");
+    return el;
+  }
+
+  globalThis.Cards = { face, back, portrait, suitMark, suitOf, rankOf };
 })();

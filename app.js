@@ -1,6 +1,7 @@
 /* BearCat Cards: the home page. Choose a game and how to play it, make the
-   cards and table yours, then play. The games are in games.js, the table
-   they're played on is solitaire.js, and how it all looks is look.js. */
+   cards and table yours, then play. The games are in games.js, the tables
+   they're played on are solitaire.js and versus.js, and how it all looks is
+   look.js. */
 (() => {
   "use strict";
 
@@ -21,7 +22,7 @@
     b.dataset.game = id;
     return b;
   });
-  $("games").append(...tiles);
+  tiles.forEach((b) => $(GAMES[b.dataset.game].computer ? "versusGames" : "soloGames").append(b));
 
   function showGame() {
     const { name, goal, option } = GAMES[game];
@@ -49,7 +50,7 @@
   // ---------- Playing ----------
   function play() {
     home.inert = true;
-    Solitaire.open({
+    (GAMES[game].computer ? Versus : Solitaire).open({
       game,
       onClose() {
         home.inert = false;

@@ -5,7 +5,8 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 ## 2026-12-23
 
 ### Added
-- Three more games: TriPeaks, Golf and Spider, each with its own levels or scoring, hints and undo.
+- Three games against the computer: Gin Rummy with Cleo the cat, Blackjack with Bruno the bear, and Hearts with Cleo, Bruno and Binx the bearcat. Each has hints and illustrated instructions.
+- Three more solitaire games: TriPeaks, Golf and Spider, each with its own levels or scoring, hints and undo.
 - How to play: illustrated instructions for every game.
 - Your own pictures on the card backs, the faces and the table. They stay on your device.
 - Photo credits: a small label on the table, and a page with every photo in use and its links.
@@ -14,6 +15,7 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 - Background music: five mixes of Rattle's jazz and Pale Blue's calming sounds, off until you choose one.
 
 ### Changed
+- The home page has two groups of games: On your own, and Against the computer.
 - New cards, front and back: bear kings, cat queens, bearcat jacks and a paw in every ace, with a crimson and gold back.
 - Photos go on the backs of the cards, starting with a sunset lake. Photos on the faces are a choice.
 - One panel, Make it yours, for the backs, faces, table and music, with a live preview. It replaces choosing a Standard, NASA or Zen deck.

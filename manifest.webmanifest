@@ -1,7 +1,7 @@
 {
   "name": "BearCat Cards",
   "short_name": "BearCat Cards",
-  "description": "Klondike, TriPeaks, Golf and Spider solitaire, with beautiful photos on the cards and the table.",
+  "description": "Solitaire, Gin Rummy, Blackjack and Hearts, with beautiful photos on the cards and the table.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

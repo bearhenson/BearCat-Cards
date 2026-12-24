@@ -10,8 +10,11 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 | --- | --- | --- |
 | Home page | `index.html`, `styles.css`, `app.js` | Choosing a game and its level, and opening it |
 | Games | `games.js` | Each game's name, levels, layout for any screen, and how-to-play |
-| Rules | `solitaire-engine.js`, `solo-engines.js` | Klondike, and TriPeaks, Golf and Spider. No screen, so they can be tested. All answer the same calls |
-| Table | `solitaire.js`, `solitaire.css` | One table for every game: dealing, taps, drags, hints, the clock and winning |
+| Solitaire rules | `solitaire-engine.js`, `solo-engines.js` | Klondike, and TriPeaks, Golf and Spider. No screen, so they can be tested. All answer the same calls |
+| Rules against the computer | `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js` | The rules, the computer's choices and the hints. No screen, so whole games can be tested |
+| What every table shares | `table.js` | The bars, cards, messages, pausing, the keyboard and the bouncing win |
+| Solitaire table | `solitaire.js`, `solitaire.css` | One table for every solitaire game: dealing, taps, drags, hints, the clock and winning |
+| Tables against the computer | `versus.js`, `versus.css` | Taking turns, the other players, and the end of each hand in Gin Rummy, Blackjack and Hearts |
 | Cards | `cards.js`, `cards.css` | How a card is drawn, front and back, at any size |
 | Look and sound | `look.js` | The Make it yours panel (backs, faces, table, music), what was chosen, and the photo credits |
 | Pictures | `pictures.js`, `my-pictures.js` | NASA and Unsplash photos with their credits, and the player's own pictures |
@@ -21,12 +24,14 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 | Tests | `tests/` | The rules, and which pictures may be used |
 
 ## How data flows
-1. `app.js` calls `Solitaire.open({ game })`.
+1. `app.js` calls `Solitaire.open({ game })`, or `Versus.open({ game })` for a game against the computer.
 2. The table looks the game up in `games.js`, makes its rules engine, and asks for a layout to fit the space it has. It asks again whenever the screen changes.
 3. The table draws whatever the engine says. Cards get their two sides from `look.js`, which sends a "look" event when the player changes something, so a game in progress changes too.
 
 ## Adding a game
-Write its rules with the calls listed at the top of `solo-engines.js`, add tests, then add an entry in `games.js`: name, levels, layout, scores and how to play.
+**Solitaire:** write its rules with the calls listed at the top of `solo-engines.js`, add tests, then add an entry in `games.js`: name, levels, layout, scores and how to play.
+
+**Against the computer:** write its rules and the computer's choices as an engine, add tests, add an entry in `games.js` marked `computer: true`, and add its table to `versus.js` (decision 0005).
 
 ## What it keeps
 All on this device, and nothing is sent anywhere:
@@ -42,5 +47,5 @@ All on this device, and nothing is sent anywhere:
 ## Dependencies
 - No packages. Python 3 (or any web server) to run it locally, and Node to run the tests.
 - **Pale Blue · Web** owns the photo list. Renaming its categories (`nasa`, `nasa-unsplash`, `zen-*`) or photo fields breaks the photos here, as it does in Photo Match.
-- **Photo Match** is where Klondike's rules and the picture picking were copied from. The table and cards have since gone their own way (decision 0004).
+- **Photo Match** is where Klondike's rules and the picture picking were copied from. The table and cards have since gone their own way (decisions 0004 and 0005).
 - **Rattle** and **Pale Blue · Web** are where the music was copied from. Fixes there don't reach this project on their own (decision 0003).

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BearCat Cards</title>
-  <meta name="description" content="Klondike, TriPeaks, Golf and Spider solitaire, with beautiful photos on the cards and the table.">
+  <meta name="description" content="Solitaire, Gin Rummy, Blackjack and Hearts, with beautiful photos on the cards and the table.">
   <meta name="theme-color" content="#1F5247">
 
   <!-- Home Screen / full-screen app support -->
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="cards.css">
   <link rel="stylesheet" href="solitaire.css">
+  <link rel="stylesheet" href="versus.css">
 </head>
 <body>
   <main id="home">
@@ -28,7 +29,12 @@
         <h1>BearCat <span>Cards</span></h1>
       </header>
 
-      <div id="games" class="games" role="group" aria-label="Choose a game"></div>
+      <div class="games">
+        <h2 id="soloTitle">On your own</h2>
+        <div id="soloGames" class="game-row four" role="group" aria-labelledby="soloTitle"></div>
+        <h2 id="versusTitle">Against the computer</h2>
+        <div id="versusGames" class="game-row three" role="group" aria-labelledby="versusTitle"></div>
+      </div>
 
       <div class="home-side">
         <section class="options">
@@ -53,6 +59,9 @@
   <script src="ui.js"></script>
   <script src="solitaire-engine.js"></script>
   <script src="solo-engines.js"></script>
+  <script src="gin-engine.js"></script>
+  <script src="blackjack-engine.js"></script>
+  <script src="hearts-engine.js"></script>
   <script src="cards.js"></script>
   <script src="pictures.js"></script>
   <script src="my-pictures.js"></script>
@@ -60,7 +69,9 @@
   <script src="music.js"></script>
   <script src="look.js"></script>
   <script src="games.js"></script>
+  <script src="table.js"></script>
   <script src="solitaire.js"></script>
+  <script src="versus.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
