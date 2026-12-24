@@ -479,7 +479,7 @@
       this.result = this.outcome();
       this.render();
       if (g.chips >= Blackjack.GOAL && !this.cheered) {
-        if (!(await this.beat(1800))) return;
+        if (!(await this.beat(1800)) || g.phase !== "bet" || this.cheered) return; // already on the next hand: cheer after it
         this.cheered = true;
         this.showSheet("You made 1,000! 🎉", [make("p", "", `You started with ${Blackjack.START} chips, and now you have ${g.chips.toLocaleString()}.`)], [
           ["", "Keep playing", () => this.resume()],
@@ -489,7 +489,7 @@
         this.pausing = true;
       } else if (!g.canBet) {
         if (!(await this.beat(1800))) return;
-        this.finale(false, "Out of chips", [make("p", "", "They're only for fun. Bruno has another 500 for you.")], "Start again");
+        this.finale(false, "Not enough chips to bet", [make("p", "", "They're only for fun. Bruno has another 500 for you.")], "Start again");
       }
     }
 
@@ -577,7 +577,7 @@
       if (g.phase === "pass") return this.chosen.length < 3 ? `Choose 3 cards to give to ${this.name(g.passTo)}` : "";
       if (this.receiving) return "";
       if (!this.mine) return g.phase === "play" && g.trick.length < 4 ? `${this.name(g.turn)}'s turn` : "";
-      if (!g.trick.length) return g.firstTrick ? "Play the 2 of clubs to start" : g.broken ? "You lead: play any card" : "You lead: play anything but a heart";
+      if (!g.trick.length) return g.firstTrick ? "Play the 2 of clubs to start" : g.legal().length === g.hands[0].length ? "You lead: play any card" : "You lead: play anything but a heart";
       const led = Hearts.suitOf(g.trick[0].card);
       const legal = g.legal();
       if (Hearts.suitOf(legal[0]) === led) return `Your turn: follow with a ${SUITS[led].slice(0, -1)}`;

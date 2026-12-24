@@ -2,7 +2,7 @@
 // Online, every file comes fresh from the site (so an update shows up straight
 // away, and old and new files are never mixed); a copy is kept, and used when
 // there's no connection or the network is very slow.
-const CACHE = "bearcat-cards-v4";
+const CACHE = "bearcat-cards-v5";
 const FILES = [
   "./",
   "index.html",
