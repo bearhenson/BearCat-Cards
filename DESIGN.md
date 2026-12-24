@@ -29,7 +29,10 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 - Buttons are at least 44 pixels. Cards can't always be: on an iPhone 13 mini held upright they're about 48 pixels wide in Klondike and Golf, 41 in TriPeaks and 32 in Spider, because ten columns have to fit. Sideways, Spider's cards are about 45. In a Hearts hand of 13, cards overlap: about 50 pixels of each show upright and about 42 sideways.
 
 ## Review evidence and open issues
-**23 December 2026, Cribbage, sounds, celebration and My pictures (local, not released), in a desktop browser with emulated sizes, not real devices:**
+**23 December 2026, released at https://bearhenson.github.io/BearCat-Cards/, in a desktop browser with an emulated size, not a real device:**
+- Every app file on the site matched the merged one. The home page was seen at 375 × 629, all eight games dealt their cards with no errors, and the photo list loaded.
+
+**23 December 2026, Cribbage, sounds, celebration and My pictures (before release), in a desktop browser with emulated sizes, not real devices:**
 - Seen: Cribbage at 375 × 629, 734 × 331, 744 × 1133 and 1133 × 744, and on a photo table at 375 × 629. The home page at 375 × 629, 734 × 331, 744 × 1133 and 1280 × 800.
 - A script played four whole Cribbage games at 375 × 629, sped up, with no errors and every card on screen. A card can be chosen for the crib from the keyboard.
 - Music: on the plain http Wi-Fi address, Garden Lo-fi and Still Water both play. Levels were measured, not judged by ear.
@@ -39,7 +42,7 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 - After the shared table changed, a script played a few moves of all the other games with no errors.
 - 55 automated tests pass, including 120 whole Cribbage games the computer plays against itself.
 
-**23 December 2026, Gin Rummy, Blackjack and Hearts (local, not released), in a desktop browser with emulated sizes, not real devices:**
+**23 December 2026, Gin Rummy, Blackjack and Hearts (before release), in a desktop browser with emulated sizes, not real devices:**
 - Seen: all three games at 375 × 629, 734 × 331, 744 × 1133 and 1133 × 744; the home page at 375 × 629, 734 × 331, 744 × 1133 and 1280 × 800; Hearts at 1280 × 800.
 - Seen at 375 × 629: How to play for all three, winning at Hearts, and running out of Blackjack chips. On a photo table: Gin and Hearts both ways up on the phone.
 - A script played a whole game of each at 375 × 629, sped up, with no errors. In spot checks along the way, every card stayed on screen and no game button was smaller than 44 pixels. This was after fixing a bug where a quick tap in Hearts could stop the game.
@@ -47,7 +50,7 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 - Solitaire after its table was split: 12 moves, undo and pausing in each game by script, a win, and a real drag in Klondike. Changing the card backs during Gin kept the hand.
 - 45 automated tests pass, including whole games the computer plays against itself.
 
-**23 December 2026, four games, new cards, own pictures and credits (local, not released), in a desktop browser with emulated sizes, not real devices:**
+**23 December 2026, four games, new cards, own pictures and credits (before release), in a desktop browser with emulated sizes, not real devices:**
 - Seen: the home page at 375 × 629, 734 × 331, 744 × 1133 and 1133 × 744. All four games at 375 × 629 and 734 × 331 (iPhone 13 mini in Safari), and at 744 × 1133 and 1133 × 744 (iPad mini 6); Klondike at 1280 × 800.
 - Seen: the four parts of Make it yours, Photo credits, How to play, pausing, winning and running out of moves, mostly at phone size.
 - Played with a real click, and by script: a drag, dealing and undo from the keyboard, Spider refusing to deal, Esc, and the clock waiting while a panel is open.

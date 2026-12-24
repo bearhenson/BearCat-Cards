@@ -3,7 +3,7 @@
 Ideas, not promises. Scott picks what's next.
 
 ## Next to decide
-- Put it on the web: make the repo public and turn on GitHub Pages, so it installs to the Home Screen.
+- Nothing is waiting. The game went live on 23 December 2026.
 
 ## More card games
 - Here so far: Klondike, TriPeaks, Golf and Spider on your own, and Gin Rummy, Blackjack, Cribbage and Hearts against the computer. Another solitaire game needs its rules and an entry in `games.js`.

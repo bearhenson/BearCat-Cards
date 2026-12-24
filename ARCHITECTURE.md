@@ -3,7 +3,7 @@
 How BearCat Cards is put together, as of 23 December 2026. The README describes the features; this page is how the parts fit. Big choices and why we made them are in `docs/adr/`.
 
 ## The big picture
-A static web app: plain HTML, CSS and JavaScript, with no build step, framework or server of its own. It runs locally for now and is ready for GitHub Pages.
+A static web app: plain HTML, CSS and JavaScript, with no build step, framework or server of its own. GitHub Pages serves it from `main` at https://bearhenson.github.io/BearCat-Cards/, so whatever is merged goes live a minute or so later.
 
 ## Parts
 | Part | Files | What it does |
