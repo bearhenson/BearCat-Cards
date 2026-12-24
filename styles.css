@@ -265,7 +265,7 @@ h1 span { color: var(--red); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .photo-table .sol-bar { background: #10131F; }
