@@ -33,7 +33,7 @@ There's nothing to build. In this folder, start a small web server:
 python3 -m http.server 8002
 ```
 
-Then open http://localhost:8002.
+Then open http://localhost:8002. The browser keeps a saved copy of the app, so after changing a file, bump the version in `sw.js` and reload twice.
 
 Run the tests (they need Node):
 

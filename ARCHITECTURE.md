@@ -20,8 +20,8 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 | Pictures | `pictures.js`, `my-pictures.js` | NASA and Unsplash photos with their credits, and the player's own pictures |
 | Music | `music.js`, `jazz.js`, `zen-sound.js` | `music.js` mixes the jazz (`jazz.js`, from Rattle) with the calming sounds (`zen-sound.js`, the same file as Pale Blue · Web's). All made live, with no sound files |
 | Shared pieces | `ui.js` | Buttons, icons, choices, panels and saving |
-| Offline and Home Screen | `sw.js`, `manifest.webmanifest`, `icons/` | A saved copy of the app's files. Bump the version in `sw.js` with every change |
-| Tests | `tests/` | The rules, and which pictures may be used |
+| Offline and Home Screen | `sw.js`, `manifest.webmanifest`, `icons/` | A saved set of the app's files, always used as a whole so old and new never mix. Bump the version in `sw.js` with every change, or players won't get it; an update shows the next time the app is opened |
+| Tests | `tests/` | The rules, which pictures may be used, and the saved set of files. GitHub runs them on every pull request (`.github/workflows/tests.yml`) |
 
 ## How data flows
 1. `app.js` calls `Solitaire.open({ game })`, or `Versus.open({ game })` for a game against the computer.

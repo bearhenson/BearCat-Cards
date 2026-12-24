@@ -27,6 +27,7 @@
   let back = null;            // the photo on the backs; null is the BearCat back
   let table = null;           // the photo on the table; null is felt
   let felt = "green";
+  let picked = false;         // a back was chosen, so one still loading from last time is too late
   let faces = ["court", "every"].includes(load("faces")) ? load("faces") : "none";
   let set = [];               // the photos on the faces
   let on = [];                // which of them is on each face
@@ -53,7 +54,7 @@
     if (wasTable) lay(wasTable, false);
     const wasBack = load("back") === null ? checkPhoto(LAKE, LAKE.cat) : unpack(saved("back"));
     // Offline these stay as they are, and come back next time.
-    if (wasBack) withFile(wasBack).then((p) => { back ??= p; changed(); }, () => {});
+    if (wasBack) withFile(wasBack).then((p) => { if (!picked) { back = p; changed(); } }, () => {});
     if (faces !== "none") {
       const { photos = [], places = [] } = saved("face-photos") || {};
       const list = await Promise.all(photos.map((p) => { p = unpack(p); return p && withFile(p).catch(() => null); }));
@@ -63,7 +64,7 @@
   }
 
   // ---------- Changing things ----------
-  function setBack(p) { back = p; save("back", JSON.stringify(p && pack(p))); changed(); }
+  function setBack(p) { picked = true; back = p; save("back", JSON.stringify(p && pack(p))); changed(); }
 
   function showTable() {
     document.body.dataset.felt = felt;
