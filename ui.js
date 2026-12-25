@@ -14,6 +14,8 @@
     plus: `<path d="M12 5v14M5 12h14"/>`,
     next: `<path d="M9 5l7 7-7 7"/>`,
     finish: `<path d="M12 3l2.2 6.3L20.5 12l-6.3 2.2L12 20.5l-2.2-6.3L3.5 12l6.3-2.7Z"/>`,
+    screen: `<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>`,
+    unscreen: `<path d="M9 4v5H4M15 4v5h5M20 15h-5v5M9 20v-5H4"/>`,
     shuffle: `<path d="M4 7h3.5l9 10H20M4 17h3.5l2.5-2.8M13.5 9.8L16.5 7H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>`,
   };
 

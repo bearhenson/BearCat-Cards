@@ -133,6 +133,7 @@ h1 span { color: var(--red); }
 .panel-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: none; border-radius: 50%; background: var(--sand); cursor: pointer; }
 .panel-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .panel-body { padding: 4px 22px 22px; -webkit-user-select: text; user-select: text; }
+.panel-body > p + p { margin-top: 12px; }
 .panel-foot { position: sticky; bottom: 0; padding: 10px 22px 18px; background: linear-gradient(transparent, var(--paper) 14px); }
 .caption { color: var(--ink-soft); font-size: 0.9rem; line-height: 1.4; }
 .caption a, .credits a { color: inherit; text-underline-offset: 2px; }

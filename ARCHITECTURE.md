@@ -12,7 +12,7 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 | Games | `games.js` | Each game's name, levels, layout for any screen, and how-to-play |
 | Solitaire rules | `solitaire-engine.js`, `solo-engines.js` | Klondike, and TriPeaks, Golf and Spider. No screen, so they can be tested. All answer the same calls |
 | Rules against the computer | `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js`, `cribbage-engine.js` | The rules, the computer's choices and the hints. No screen, so whole games can be tested |
-| What every table shares | `table.js` | The bars, cards, messages, pausing, the keyboard and the winning celebration |
+| What every table shares | `table.js` | The bars, cards, messages, pausing, full screen, the keyboard and the winning celebration |
 | Solitaire table | `solitaire.js`, `solitaire.css` | One table for every solitaire game: dealing, taps, drags, hints, the clock and winning |
 | Tables against the computer | `versus.js`, `versus.css` | Taking turns, the other players, and the end of each hand in Gin Rummy, Blackjack, Cribbage and Hearts |
 | Cards | `cards.js`, `cards.css` | How a card is drawn, front and back, at any size |

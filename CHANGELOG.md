@@ -4,6 +4,9 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 
 ## 2026-12-24
 
+### Added
+- A Full screen button in every game. Where the browser can't fill the screen, it explains how to add the game to the Home Screen instead.
+
 ### Fixed
 - On iPad, the number and suit of a face-down card showed through its back.
 

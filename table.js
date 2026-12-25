@@ -58,9 +58,36 @@
       this.table = make("div", "sol-table",
         make("header", "sol-bar", iconButton("sol-round", "pause", "Pause: new game, how to play or another game", () => this.showMenu()),
           ...this.stats.map(({ label, el }) => make("div", "sol-stat", make("span", "", label), el)),
+          this.screenButton(),
           iconButton("sol-round", "look", "Cards, table and sound", () => Look.open("table"))),
         this.felt, this.toast,
         make("footer", "sol-bar sol-foot", left, make("div", "sol-middle", ...middle), right));
+    }
+
+    /** Full screen and back, or how to get it where the browser can't. Not
+     *  needed in the Home Screen app, which has no browser bars. */
+    screenButton() {
+      const b = iconButton("sol-round", "screen", "Full screen", async () => {
+        try {
+          await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+        } catch { // iPhones have no requestFullscreen at all
+          UI.panel("Full screen", "", make("div", "panel-scroll", make("div", "panel-body",
+            make("p", "", "This browser can't fill the screen by itself, but the Home Screen app can."),
+            make("p", "", make("b", "", "On iPhone or iPad: "), "open this page in Safari, tap Share, then Add to Home Screen (it may be under More or View More). Turn on Open as Web App if it's shown, then tap Add."),
+            make("p", "", "Then open BearCat Cards from your Home Screen to play without Safari's bars."),
+            make("p", "", make("b", "", "On a Mac: "), "press Control-Command-F."))));
+        }
+      });
+      const show = () => {
+        const full = !!document.fullscreenElement, label = full ? "Exit full screen" : "Full screen";
+        b.hidden = !full && (navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+        b.replaceChildren(icon(full ? "unscreen" : "screen"));
+        b.setAttribute("aria-label", label);
+        b.title = label;
+      };
+      document.addEventListener("fullscreenchange", show, { signal: this.signal });
+      show();
+      return b;
     }
 
     get size() { return 52; }
