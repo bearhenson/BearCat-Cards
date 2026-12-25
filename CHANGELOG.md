@@ -2,6 +2,15 @@
 
 Changes people can see, newest first, in the [Keep a Changelog](https://keepachangelog.com) style. When you ship a change people will notice, add a line under today's date (start the section if it isn't there). The **Changelog** check on pull requests fails when code changes without a line here; add the `no changelog` label for changes nobody will notice.
 
+## 2026-12-25
+
+### Fixed
+
+- Gin Rummy, Blackjack, Hearts and Cribbage deal cards into their proper places again.
+- Short landscape tables keep Pause and play controls visible. **More** holds full screen, customization and photo credits.
+- Tab follows the piles or hand. The focus ring is clearer and resuming returns focus to the previous card when possible.
+- Spider’s ranks and suits are clearer on a narrow portrait phone.
+
 ## 2026-12-24
 
 ### Added

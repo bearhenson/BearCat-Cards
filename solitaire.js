@@ -24,6 +24,7 @@
   class Visit extends Table {
     // ---------- The table ----------
     buildTable() {
+      this.root.classList.toggle("spider-table", this.id === "spider");
       this.elapsed = 0;     // ms played, not counting time away
       this.since = 0;       // when the clock last started, 0 while stopped
       this.stats = [...this.def.stats, ["Time", () => fmt(this.elapsed + (this.since ? Date.now() - this.since : 0))]]
@@ -123,6 +124,8 @@
 
     render() {
       const g = this.game;
+      const playable = [];
+      const active = document.activeElement;
       let sound = "";
       clearTimeout(this.settle);
       Object.entries(g.piles).forEach(([name, pile]) => {
@@ -141,6 +144,7 @@
           const next = spots[i + 1];
           el.classList.toggle("deep", !!next && i < pile.length - 3 && next.x === spots[i].x && next.y === spots[i].y);
           el.tabIndex = this.canPick(name, i) || (name === "stock" && last) ? 0 : -1;
+          if (el.tabIndex === 0) playable.push(el);
           el.setAttribute("aria-hidden", String(el.tabIndex < 0 && !(name === "waste" && last)));
           el.setAttribute("aria-label", up ? Look.label(this.faceOf(card)) : this.def.drawHint(g));
         });
@@ -152,6 +156,11 @@
       this.slots.stock.classList.toggle("again", again);
       this.slots.stock.disabled = !again;
       this.slots.stock.setAttribute("aria-label", again ? "Go through the cards again" : "No cards left to turn over");
+      if (again) playable.unshift(this.slots.stock);
+      this.orderCards(playable);
+      if ((this.cards.includes(active) || active === this.slots.stock) && (active.tabIndex < 0 || active.disabled)) {
+        (playable[0] || this.pauseBtn).focus({ preventScroll: true });
+      }
       this.undoBtn.disabled = !g.canUndo || this.finishing || g.won;
       this.hintBtn.disabled = this.finishing || g.won;
       this.finishBtn.hidden = this.finishing || !g.finishPlan();
