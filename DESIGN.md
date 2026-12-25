@@ -31,6 +31,11 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 
 ## Review evidence and open issues
 
+**25 December 2026, release verification:**
+- Scott approved release; [PR #5](https://github.com/bearhenson/BearCat-Cards/pull/5) merged as `c32dc98`. GitHub’s changelog check and all 56 Node tests passed; tests also passed on merged main.
+- GitHub Pages deployment succeeded. All 32 live app files, including service worker v13, matched the merged release byte for byte over HTTPS.
+- No new rendered or physical-device review was performed during release. The pre-release evidence and open Safari, touch and VoiceOver checks below still apply.
+
 **25 December 2026, opponent card placement, compact landscape and keyboard navigation (before release):**
 - Reproduced in the released build in Gin Rummy, Blackjack, Hearts and Cribbage. The layout helper for panels and controls had the same name as the shared card movement method.
 - The new renderer test reproduces the missing card positions on the original code and verifies the deal positions and played-card layering with the repair. All 56 Node tests pass.
