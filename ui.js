@@ -80,9 +80,35 @@
     return { close };
   }
 
+  /** Full screen and back, or how to get it where the browser can't. Not
+   *  needed in the Home Screen app, which has no browser bars. */
+  function screenButton(cls, signal) {
+    const b = iconButton(cls, "screen", "Full screen", async () => {
+      try {
+        await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+      } catch { // iPhones have no requestFullscreen at all
+        panel("Full screen", "", make("div", "panel-scroll", make("div", "panel-body",
+          make("p", "", "This browser can't fill the screen by itself, but the Home Screen app can."),
+          make("p", "", make("b", "", "On iPhone or iPad: "), "open this page in Safari, tap Share, then Add to Home Screen (it may be under More or View More). Turn on Open as Web App if it's shown, then tap Add."),
+          make("p", "", "Then open BearCat Cards from your Home Screen to play without Safari's bars."),
+          make("p", "", make("b", "", "On a Mac: "), "press Control-Command-F."))));
+      }
+    });
+    const show = () => {
+      const full = !!document.fullscreenElement, label = full ? "Exit full screen" : "Full screen";
+      b.hidden = !full && (navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+      b.replaceChildren(icon(full ? "unscreen" : "screen"));
+      b.setAttribute("aria-label", label);
+      b.title = label;
+    };
+    document.addEventListener("fullscreenchange", show, { signal });
+    show();
+    return b;
+  }
+
   /** localStorage, for browsers where it may be off. */
   function load(key) { try { return localStorage.getItem("bearcat-" + key); } catch { return null; } }
   function save(key, value) { try { localStorage.setItem("bearcat-" + key, value); } catch { /* private mode etc. */ } }
 
-  globalThis.UI = { make, icon, button, iconButton, choice, panel, load, save };
+  globalThis.UI = { make, icon, button, iconButton, choice, panel, screenButton, load, save };
 })();

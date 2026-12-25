@@ -16,7 +16,7 @@ A friendly bear and cat at a beautiful card table. The cards are the heart of it
 - **Credits:** the photographer is named under the picker and in a small label on the table. The label opens Photo credits, with a link to every photo and photographer.
 - **Stuck, lost or won:** Hint points at a helpful move and says so in words. In solitaire, running out of moves offers undo, the same deal or a new one. Spider says why it can't deal when a column is empty.
 - **No connection:** cards and table fall back to the drawn back and felt, the player's own pictures and the music still work, and a message says how to try again.
-- **Full screen:** a button beside Cards, table and sound in every game, working as it does in Earthword. It fills the screen and turns into Exit full screen. If the browser can't, a panel gives the Home Screen steps. It's hidden in the Home Screen app.
+- **Full screen:** a button at the top of the home page, with its name on wide screens, and beside Cards, table and sound in every game. It works as it does in Earthword. It fills the screen and turns into Exit full screen. If the browser can't, a panel gives the Home Screen steps. It's hidden in the Home Screen app.
 
 ## Devices and adaptation
 iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard. Every game works out its own card size from the space it has. TriPeaks and Golf put the stock under the cards, or beside them when that allows bigger cards. On a phone held sideways the bars move to the left and right edges, Klondike's suit piles go down the right, and Spider's stock goes down the left. Below 78 pixels wide, cards show a bigger number and one large mark. Gin and Hearts show your hand in one row, or two on an upright phone.
@@ -31,9 +31,9 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 
 ## Review evidence and open issues
 **24 December 2026, Full screen button (before release), with emulated sizes, not real devices:**
-- All eight games at 375 × 629 and 734 × 331: the top bar fits, with every label on one line. Seen in Hearts, and in Gin at 744 × 1133 and 1024 × 768.
+- All eight games at 375 × 629 and 734 × 331: the top bar fits, with every label on one line. Seen in Hearts, and in Gin at 744 × 1133 and 1024 × 768. The home page was seen at 375 × 629, 734 × 331, 744 × 1133, 1024 × 700 and 1328 × 730.
 - The Mac's Safari engine without full screen support shows the Home Screen steps.
-- With a stand-in for the browser's answer, the button switches both ways in all eight games, a refusal shows the steps, and the Home Screen app hides the button.
+- With a stand-in for the browser's answer, the button switches both ways in all eight games and stays in step with the home page's, a refusal shows the steps, and the Home Screen app hides the button.
 - Not checked: really filling the screen, because the test browser never answered the request. On an iPad, check that Safari's own close button doesn't cover Pause and that dragging cards down doesn't leave full screen.
 
 **24 December 2026, face-down cards showing through:**

@@ -61,6 +61,7 @@
     });
   }
   $("playBtn").addEventListener("click", play);
+  home.querySelector("header").append(UI.screenButton("home-screen"));
   $("howBtn").prepend(icon("help"));
   $("howBtn").addEventListener("click", () => Games.howTo(game, [`Play ${GAMES[game].name}`, play]));
 

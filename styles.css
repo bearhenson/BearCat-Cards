@@ -66,8 +66,10 @@ h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 .home-card { margin: auto; width: min(560px, 100%); padding: 16px; border-radius: 30px; background: var(--paper); box-shadow: 0 20px 60px rgba(8, 20, 25, 0.45); }
 .home-card header { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px; }
 .logo { width: 46px; height: 46px; border-radius: 12px; }
-h1 { font: 700 2rem/1 var(--serif); letter-spacing: -0.02em; }
+h1 { font: 700 min(2rem, 7.8vw)/1 var(--serif); letter-spacing: -0.02em; }
 h1 span { color: var(--red); }
+
+.home-screen { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 44px; height: 44px; margin-left: auto; padding: 0; border: none; border-radius: 999px; background: var(--sand); font-weight: 700; cursor: pointer; }
 
 .games { display: flex; flex-direction: column; }
 .games h2 { margin: 0 0 6px; font-size: 0.95rem; color: var(--ink-soft); }
@@ -208,7 +210,8 @@ h1 span { color: var(--red); }
 /* ---------- Bigger screens ---------- */
 @media (min-width: 700px) and (min-height: 600px) {
   .home-card { width: min(620px, 100%); padding: 28px; }
-  .home-card header { margin-bottom: 20px; }
+  .home-card header { position: relative; margin-bottom: 20px; }
+  .home-screen { position: absolute; right: 0; }
   .logo { width: 64px; height: 64px; border-radius: 17px; }
   h1 { font-size: 2.7rem; }
   .games h2 { margin-bottom: 8px; font-size: 1.05rem; }
@@ -232,6 +235,8 @@ h1 span { color: var(--red); }
 @media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
   .home-card { width: min(980px, 100%); display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 32px; align-items: center; }
   .home-card header { grid-column: 1 / 3; }
+  .home-screen { padding: 0 16px 0 12px; }
+  .home-screen::after { content: attr(title); }
 }
 
 /* ---------- Phones on their side ---------- */
