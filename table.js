@@ -103,6 +103,16 @@
       });
     }
 
+    /** Sends a card to its place. Cards on the move pass over the ones that
+     *  aren't, and stay there until the table settles. */
+    put(el, to, z, lift = true) {
+      const from = el.style.transform, flying = Number(el.style.zIndex) > Number(el.dataset.z);
+      el.style.transform = to;
+      el.dataset.z = z;
+      // Not compared with `to`: the browser rounds what it's given.
+      el.style.zIndex = z + (lift && (flying || el.style.transform !== from) ? 150 : 0);
+    }
+
     /** What a render sounds like. `el.at` is where a card was last drawn. */
     hear(sound) {
       if (sound && !this.felt.classList.contains("still")) Sounds.play(sound);

@@ -9,6 +9,7 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 
 ### Fixed
 - On iPad, the number and suit of a face-down card showed through its back.
+- Playing a card made the card underneath flash in front of it. The card you play now stays on top as it moves, in every game.
 
 ## 2026-12-23
 

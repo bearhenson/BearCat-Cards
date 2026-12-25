@@ -30,6 +30,12 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 - Buttons are at least 44 pixels. Cards can't always be: on an iPhone 13 mini held upright they're about 48 pixels wide in Klondike and Golf, 41 in TriPeaks and 32 in Spider, because ten columns have to fit. Sideways, Spider's cards are about 45. In a Hearts hand of 13, cards overlap: about 50 pixels of each show upright and about 42 sideways.
 
 ## Review evidence and open issues
+**24 December 2026, another card flashing when one is played (before release):**
+- Scott saw it in Klondike on a Mac. Every card was lifted at each move, not only the one moving, because the browser rounds positions and the code took that for movement. The card underneath jumped in front of the one being played.
+- Every frame of nine Klondike moves was recorded in a Chromium test browser at 1328 × 730, before and after: the played card now stays on top.
+- By script, only moving cards were lifted, in one move of each solitaire game and a few turns of each game against the computer, with no errors. A real drag went back to its place.
+- Not checked: Scott's own browser, and Safari.
+
 **24 December 2026, Full screen button (before release), with emulated sizes, not real devices:**
 - All eight games at 375 × 629 and 734 × 331: the top bar fits, with every label on one line. Seen in Hearts, and in Gin at 744 × 1133 and 1024 × 768. The home page was seen at 375 × 629, 734 × 331, 744 × 1133, 1024 × 700 and 1328 × 730.
 - The Mac's Safari engine without full screen support shows the Home Screen steps.

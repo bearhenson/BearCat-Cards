@@ -150,10 +150,7 @@
         else if (el.classList.contains("up") !== !!p.up && !p.off) sound ||= "flip";
         else if (el.at !== to) sound ||= "move";
         el.at = to;
-        // Cards on the move pass over the ones that aren't.
-        el.dataset.z = p.z || 0;
-        el.style.zIndex = (p.z || 0) + (el.style.transform !== to && !p.off ? 150 : 0);
-        el.style.transform = to;
+        this.put(el, to, p.z || 0, !p.off);
         for (const [cls, on] of Object.entries({ up: p.up, off: p.off, deep: p.deep, dim: p.dim, meld: p.meld, fresh: p.fresh })) el.classList.toggle(cls, !!on);
         el.tabIndex = p.tap ? 0 : -1;
         el.classList.toggle("tap", !!p.tap);
