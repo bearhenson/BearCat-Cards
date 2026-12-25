@@ -136,10 +136,7 @@
           if (el.classList.contains("up") !== up) sound = "flip";
           else if (el.at !== to) sound ||= "move";
           el.at = to;
-          // Cards on the move pass over the ones that aren't.
-          el.dataset.z = under + i + 1;
-          el.style.zIndex = under + i + 1 + (el.style.transform !== to ? 150 : 0);
-          el.style.transform = to;
+          this.put(el, to, under + i + 1);
           el.classList.toggle("up", up);
           const next = spots[i + 1];
           el.classList.toggle("deep", !!next && i < pile.length - 3 && next.x === spots[i].x && next.y === spots[i].y);

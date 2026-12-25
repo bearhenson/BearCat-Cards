@@ -58,6 +58,7 @@
       this.table = make("div", "sol-table",
         make("header", "sol-bar", iconButton("sol-round", "pause", "Pause: new game, how to play or another game", () => this.showMenu()),
           ...this.stats.map(({ label, el }) => make("div", "sol-stat", make("span", "", label), el)),
+          UI.screenButton("sol-round", this.signal),
           iconButton("sol-round", "look", "Cards, table and sound", () => Look.open("table"))),
         this.felt, this.toast,
         make("footer", "sol-bar sol-foot", left, make("div", "sol-middle", ...middle), right));
@@ -100,6 +101,16 @@
         el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: el.style.transform }],
           { duration: 320, delay, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" });
       });
+    }
+
+    /** Sends a card to its place. Cards on the move pass over the ones that
+     *  aren't, and stay there until the table settles. */
+    put(el, to, z, lift = true) {
+      const from = el.style.transform, flying = Number(el.style.zIndex) > Number(el.dataset.z);
+      el.style.transform = to;
+      el.dataset.z = z;
+      // Not compared with `to`: the browser rounds what it's given.
+      el.style.zIndex = z + (lift && (flying || el.style.transform !== from) ? 150 : 0);
     }
 
     /** What a render sounds like. `el.at` is where a card was last drawn. */

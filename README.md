@@ -27,6 +27,7 @@ Eight card games for the browser, four of solitaire and four against the compute
 - **Card sounds**: hear the cards shuffle, deal, turn and land. Turn them off under Cards, table and sound.
 - **Easy to play**: tap a card to send it to the best place it can go, or in solitaire drag it. Every game has hints, and solitaire has undo and a timer. Win, and there's confetti, a fanfare and a count of your wins as the cards leap off the table; run out of moves in solitaire, and you can undo, try the deal again or get a new one.
 - **Keyboard**: Tab and Enter to play a card, H for a hint, Esc to pause. In solitaire, D turns over cards and U undoes.
+- **Full screen**: a button on the home page and at the top of every game, or on the game's left edge on a phone held sideways. Where the browser can't fill the screen, it explains how to add the game to the Home Screen. The Home Screen app doesn't show the button, because it has no browser bars.
 - Fits phones, tablets and computers, upright or on their side, and follows the Reduce Motion setting.
 - Remembers your game, its level, and how everything looks and sounds on this device. A game in progress isn't saved: leaving the table ends it, Blackjack chips included.
 
