@@ -27,6 +27,10 @@ header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
 
 .sol-round, .sol-btn, .sol-credit { border: none; color: #fff; font: inherit; cursor: pointer; }
 .sol-round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+.sol-round.sol-more { display: none; font-size: 0.75rem; font-weight: 700; }
+.sol-more-actions { display: grid; gap: 8px; }
+.sol-more-actions .btn { margin: 0; }
+.sol-more-screen::after { content: attr(title); }
 .sol-stat { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
 .sol-stat span { display: block; font-size: 0.75rem; font-weight: 600; opacity: 0.9; }
 .sol-stat b { font-size: 1.2rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -73,6 +77,7 @@ header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
 .solitaire .sol-slot.stock { font-size: calc(var(--w) * 0.5); line-height: 1; color: transparent; }
 .solitaire .sol-slot.stock.again { color: #fff; cursor: pointer; }
 .sol-card { perspective: 800px; cursor: pointer; transition: transform 0.26s cubic-bezier(.2, .8, .3, 1); }
+.sol-card:focus-visible { outline-offset: -2px; box-shadow: 0 0 0 2px #211805; border-radius: calc(var(--w) * 0.085); }
 .sol-inner { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transform: rotateY(180deg); transition: transform 0.3s ease; }
 .sol-card.up .sol-inner { transform: none; }
 .sol-card .sol-face, .sol-card .sol-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -105,6 +110,13 @@ header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
+}
+
+@media (orientation: landscape) and (max-height: 300px) {
+  .solitaire .sol-extra { display: none; }
+  .sol-round.sol-more { display: grid; }
+  .sol-credit span:last-child { display: none; }
+  .sol-credit::after { content: "Credits"; }
 }
 .sol-toast.shown { opacity: 1; }
 /* Where there is room, between Undo and Hint, clear of the cards */

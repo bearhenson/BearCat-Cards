@@ -83,3 +83,8 @@
 .tiny .sol-index .sol-suit { width: calc(var(--w) * 0.32); height: calc(var(--w) * 0.32); }
 .tiny .sol-court, .tiny .sol-photo { top: calc(var(--w) * 0.48); }
 .tiny .sol-one, .tiny .sol-ace { top: 39%; }
+
+@media (orientation: portrait) and (max-width: 430px) {
+  .spider-table .tiny .sol-index b { font: 750 calc(var(--w) * 0.50)/1 system-ui, sans-serif; }
+  .spider-table .tiny .sol-index .sol-suit { width: calc(var(--w) * 0.35); height: calc(var(--w) * 0.35); }
+}

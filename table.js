@@ -55,13 +55,47 @@
     // ---------- The table ----------
     /** The bar above, the felt, and the bar below with something on each side. */
     assemble(left, middle, right) {
+      this.pauseBtn = iconButton("sol-round", "pause", "Pause: new game, how to play or another game", () => this.showMenu());
+      const more = button("sol-round sol-more", "More", () => this.showMore());
+      more.setAttribute("aria-haspopup", "dialog");
       this.table = make("div", "sol-table",
-        make("header", "sol-bar", iconButton("sol-round", "pause", "Pause: new game, how to play or another game", () => this.showMenu()),
+        make("header", "sol-bar", this.pauseBtn,
           ...this.stats.map(({ label, el }) => make("div", "sol-stat", make("span", "", label), el)),
-          UI.screenButton("sol-round", this.signal),
-          iconButton("sol-round", "look", "Cards, table and sound", () => Look.open("table"))),
+          UI.screenButton("sol-round sol-extra", this.signal),
+          iconButton("sol-round sol-extra", "look", "Cards, table and sound", () => Look.open("table")),
+          more),
         this.felt, this.toast,
         make("footer", "sol-bar sol-foot", left, make("div", "sol-middle", ...middle), right));
+    }
+
+    showMore() {
+      const controls = new AbortController();
+      const screen = UI.screenButton("btn soft sol-more-screen", controls.signal);
+      const action = (label, run) => button("btn soft", label, () => {
+        panel.close();
+        run();
+      });
+      const look = action("Cards, table and sound", () => Look.open("table"));
+      const credits = action("Photo credits", () => Look.showCredits());
+      credits.hidden = this.creditBtn.hidden;
+      const panel = UI.panel("More options", "",
+        make("div", "panel-scroll", make("div", "panel-body sol-more-actions", screen, look, credits)),
+        () => controls.abort());
+    }
+
+    /** Put playable cards in pile or hand order for Tab and screen readers. */
+    orderCards(cards) {
+      const active = document.activeElement;
+      let next = null;
+      for (let i = cards.length - 1; i >= 0; i--) {
+        const card = cards[i];
+        if (card.nextElementSibling !== next) {
+          if (this.felt.moveBefore) this.felt.moveBefore(card, next);
+          else this.felt.insertBefore(card, next);
+        }
+        next = card;
+      }
+      if (cards.includes(active) && document.activeElement !== active) active.focus({ preventScroll: true });
     }
 
     get size() { return 52; }
@@ -249,6 +283,7 @@
     }
 
     showMenu() {
+      this.beforePause = document.activeElement;
       this.clearHint();
       this.showSheet("Paused", [], [
         ["", "Keep playing", () => this.resume()],
@@ -264,7 +299,11 @@
     resume() {
       this.cover(false);
       this.keepTime();
-      this.hintBtn.focus({ preventScroll: true });
+      const target = this.beforePause;
+      this.beforePause = null;
+      const canRestore = target && this.table.contains(target) && target.tabIndex >= 0 &&
+        !target.matches(":disabled") && target.getClientRects().length;
+      (canRestore ? target : this.pauseBtn).focus({ preventScroll: true });
     }
 
     key(e) {

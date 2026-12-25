@@ -119,7 +119,7 @@
     }
 
     // ---------- Drawing ----------
-    put(el, x, y, w, h) {
+    positionBox(el, x, y, w, h) {
       Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     }
     relayout() {
@@ -165,6 +165,7 @@
       this.showButtons();
       this.showPrompt();
       this.hintBtn.disabled = !this.canHint;
+      this.orderCards([...places].filter(([, spot]) => spot.tap).map(([card]) => this.cards[card]));
       // Whatever had the focus may be gone: carry on from the nearest thing to do.
       if (focused && (!active.isConnected || active.tabIndex < 0)) {
         (this.actions.querySelector("button") || this.felt.querySelector(".sol-card.tap") || this.hintBtn).focus({ preventScroll: true });
@@ -225,13 +226,13 @@
       const h = w * SHAPE, handY = H - h * (rows === 2 ? TWO_ROWS : 1);
       const room = handY - lift - top - h - say - acts; // to share out above and below
       const y = top + room * 0.45, gap = Math.max(8, w * 0.14);
-      this.put(this.plates[1].el, 0, 0, plate.w, top);
+      this.positionBox(this.plates[1].el, 0, 0, plate.w, top);
       if (side) {
-        this.put(this.prompt, 0, y, W / 2 - w - gap * 2, h);
-        this.put(this.actions, W / 2 + w + gap * 2, y, W / 2 - w - gap * 2, h);
+        this.positionBox(this.prompt, 0, y, W / 2 - w - gap * 2, h);
+        this.positionBox(this.actions, W / 2 + w + gap * 2, y, W / 2 - w - gap * 2, h);
       } else {
-        this.put(this.prompt, 0, y + h + room * 0.2, W, say);
-        this.put(this.actions, 0, y + h + room * 0.2 + say, W, acts);
+        this.positionBox(this.prompt, 0, y + h + room * 0.2, W, say);
+        this.positionBox(this.actions, 0, y + h + room * 0.2 + say, W, acts);
       }
       return { w, h, W, rows, handY, plate, stock: { x: W / 2 - w - gap, y }, pile: { x: W / 2 + gap, y }, away: { x: W / 2 - w - gap, y } };
     }
@@ -384,9 +385,9 @@
       const w = Math.min(W / 3.6, (H - acts - say - tag * 2 - 16) / 2 / SHAPE, WIDEST), h = w * SHAPE;
       const room = Math.max(0, H - acts - say - tag * 2 - 16 - h * 2);
       const dealerY = room * 0.2, sayY = dealerY + h + tag + 4 + room * 0.15, playerY = sayY + say + 4 + room * 0.15;
-      this.put(this.plates[1].el, 0, dealerY, plate.w, plate.h - 12);
-      this.put(this.prompt, 0, sayY, W, say);
-      this.put(this.actions, 0, Math.min(H - acts, playerY + h + tag + 8 + room * 0.2), W, acts);
+      this.positionBox(this.plates[1].el, 0, dealerY, plate.w, plate.h - 12);
+      this.positionBox(this.prompt, 0, sayY, W, say);
+      this.positionBox(this.actions, 0, Math.min(H - acts, playerY + h + tag + 8 + room * 0.2), W, acts);
       return { w, h, W, dealerY, playerY, dealerX: [plate.w + 4, W >= 500 ? W - plate.w - 4 : W], away: { x: W - w * 0.6, y: -h * 1.6 } };
     }
 
@@ -533,9 +534,9 @@
       const left = w * (W > 500 ? 1.08 : 0.72), right = w * (W > 500 ? 1.08 : 1.01), tx = cx - (right - left) / 2;
       const dy = Math.min(h * 0.54, (sayY - plate.h - 10 - h) / 2);
       const seats = [{ x: cx, y: H }, { x: 0, y: mid - plate.h / 2 }, { x: (W - plate.w) / 2, y: 0 }, { x: W - plate.w, y: mid - plate.h / 2 }];
-      this.plates.forEach((p, who) => { if (p) this.put(p.el, seats[who].x, seats[who].y, plate.w, plate.h); });
-      this.put(this.prompt, 0, sayY, W, say);
-      this.put(this.actions, plate.w, mid - 30, W - plate.w * 2, 60);
+      this.plates.forEach((p, who) => { if (p) this.positionBox(p.el, seats[who].x, seats[who].y, plate.w, plate.h); });
+      this.positionBox(this.prompt, 0, sayY, W, say);
+      this.positionBox(this.actions, plate.w, mid - 30, W - plate.w * 2, 60);
       return {
         w, h, W, rows, handY, plate, seats, away: { x: cx, y: cy },
         trick: [{ x: tx, y: cy + dy, z: 73 }, { x: tx - left, y: cy, z: 71 }, { x: tx, y: cy - dy, z: 70 }, { x: tx + right, y: cy, z: 72 }],
@@ -761,13 +762,13 @@
       const boardW = side ? W - plate.w - 150 : Math.min(W, 860);
       const room = Math.max(0, H - top - under - tag - say - lift - 16 - h * 2);
       const midY = top + under + 6 + room * 0.4, handY = H - h, sayY = handY - lift - say - room * 0.15;
-      this.put(this.plates[1].el, 0, 0, plate.w, top);
-      this.put(this.board.el, side ? W - boardW : (W - boardW) / 2, side ? 6 : top + 6, boardW, boardH);
+      this.positionBox(this.plates[1].el, 0, 0, plate.w, top);
+      this.positionBox(this.board.el, side ? W - boardW : (W - boardW) / 2, side ? 6 : top + 6, boardW, boardH);
       this.board.size(boardW, boardH);
-      this.put(this.prompt, 0, sayY, W, say);
+      this.positionBox(this.prompt, 0, sayY, W, say);
       const s = 0.6, gap = Math.max(10, w * 0.16), pad = Math.max(0, (W - w * 7.2) / 2);
       const line = [pad + w + gap, W - pad - w * s * 1.35 - gap];
-      this.put(this.actions, line[0], midY, line[1] - line[0], h);
+      this.positionBox(this.actions, line[0], midY, line[1] - line[0], h);
       return { w, h, W, rows: 1, handY, plate, s, line, midY, deck: { x: pad, y: midY }, crib: { x: W - pad - w * s * 1.35, y: midY + h * (1 - s) / 2 }, away: { x: pad, y: midY } };
     }
 

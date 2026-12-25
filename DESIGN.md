@@ -16,13 +16,13 @@ A friendly bear and cat at a beautiful card table. The cards are the heart of it
 - **Credits:** the photographer is named under the picker and in a small label on the table. The label opens Photo credits, with a link to every photo and photographer.
 - **Stuck, lost or won:** Hint points at a helpful move and says so in words. In solitaire, running out of moves offers undo, the same deal or a new one. Spider says why it can't deal when a column is empty.
 - **No connection:** cards and table fall back to the drawn back and felt, the player's own pictures and the music still work, and a message says how to try again.
-- **Full screen:** a button at the top of the home page, with its name on wide screens, and beside Cards, table and sound in every game. It works as it does in Earthword. It fills the screen and turns into Exit full screen. If the browser can't, a panel gives the Home Screen steps. It's hidden in the Home Screen app.
+- **Full screen:** a button at the top of the home page, with its name on wide screens, and beside Cards, table and sound in every game. In landscape at 300 CSS pixels high or less, **More** holds full screen, Cards, table and sound, and photo credits. Pause and play controls stay on the table. It fills the screen and turns into Exit full screen. If the browser can't, a panel gives the Home Screen steps. It's hidden in the Home Screen app.
 
 ## Devices and adaptation
 iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard. Every game works out its own card size from the space it has. TriPeaks and Golf put the stock under the cards, or beside them when that allows bigger cards. On a phone held sideways the bars move to the left and right edges, Klondike's suit piles go down the right, and Spider's stock goes down the left. Below 78 pixels wide, cards show a bigger number and one large mark. Gin and Hearts show your hand in one row, or two on an upright phone.
 
 ## Accessibility and acceptance
-- Everything can be played from the keyboard, with visible focus. Panels take the focus and give it back.
+- Everything can be played from the keyboard, with visible focus. Tab follows the piles or the order of the hand. Panels take focus and give it back. Resuming from Pause restores the previous control or playable card, with Pause as the fallback.
 - Cards say their names to screen readers, with the photo's title where there is one. Hints, cheers and messages are announced.
 - Reduce Motion turns off the flying cards, the confetti and the bouncing win.
 - Suits differ by shape as well as color.
@@ -30,6 +30,14 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 - Buttons are at least 44 pixels. Cards can't always be: on an iPhone 13 mini held upright they're about 48 pixels wide in Klondike and Golf, 41 in TriPeaks and 32 in Spider, because ten columns have to fit. Sideways, Spider's cards are about 45. In a Hearts hand of 13, cards overlap: about 50 pixels of each show upright and about 42 sideways.
 
 ## Review evidence and open issues
+
+**25 December 2026, opponent card placement, compact landscape and keyboard navigation (before release):**
+- Reproduced in the released build in Gin Rummy, Blackjack, Hearts and Cribbage. The layout helper for panels and controls had the same name as the shared card movement method.
+- The new renderer test reproduces the missing card positions on the original code and verifies the deal positions and played-card layering with the repair. All 56 Node tests pass.
+- In the Mac’s in-app browser, all eight games opened at 375 × 629, 734 × 331, 734 × 260, 744 × 1133, 1133 × 744 and 1328 × 730. At 734 × 260, the visible table controls fit and More opened customization and the linked photo credits.
+- Played the opening draw and discard in Gin, bet and stood in Blackjack, passed three Hearts cards, and put two cards in Cribbage’s crib. Verified the Klondike Tab order and that Esc to pause and resume returns focus to the same card.
+- Physical iPhone touch accuracy in Spider, native Safari safe areas, and VoiceOver remain to be checked.
+
 **24 December 2026, another card flashing when one is played (before release):**
 - Scott saw it in Klondike on a Mac. Every card was lifted at each move, not only the one moving, because the browser rounds positions and the code took that for movement. The card underneath jumped in front of the one being played.
 - Every frame of nine Klondike moves was recorded in a Chromium test browser at 1328 × 730, before and after: the played card now stays on top.
