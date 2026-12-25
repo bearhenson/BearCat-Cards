@@ -1,6 +1,6 @@
 # BearCat Cards architecture
 
-How BearCat Cards is put together, as of 23 December 2026. The README describes the features; this page is how the parts fit. Big choices and why we made them are in `docs/adr/`.
+How BearCat Cards is put together, as of 25 December 2026. The README describes the features; this page is how the parts fit. Big choices and why we made them are in `docs/adr/`.
 
 ## The big picture
 A static web app: plain HTML, CSS and JavaScript, with no build step, framework or server of its own. GitHub Pages serves it from `main` at https://bearhenson.github.io/BearCat-Cards/, so whatever is merged goes live a minute or so later.
@@ -22,7 +22,7 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 | Card sounds | `sounds.js` | Shuffling, dealing, turning, moving, pegging and winning, made live |
 | Shared pieces | `ui.js` | Buttons, icons, choices, panels, full screen and saving |
 | Offline and Home Screen | `sw.js`, `manifest.webmanifest`, `icons/` | A saved set of the app's files, always used as a whole so old and new never mix. Bump the version in `sw.js` with every change, or players won't get it; an update shows the next time the app is opened |
-| Tests | `tests/` | The rules, which pictures may be used, and the saved set of files. GitHub runs them on every pull request, and checks that the version in `sw.js` went up if the app changed (`.github/workflows/tests.yml`) |
+| Tests | `tests/` | The rules, which pictures may be used, the saved set of files, and opponent card positioning and layering. GitHub runs them on every pull request, and checks that the version in `sw.js` went up if the app changed (`.github/workflows/tests.yml`) |
 
 ## How data flows
 1. `app.js` calls `Solitaire.open({ game })`, or `Versus.open({ game })` for a game against the computer.
