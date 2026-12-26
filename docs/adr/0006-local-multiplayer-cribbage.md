@@ -1,6 +1,6 @@
 # 0006. Local multiplayer cribbage
 
-Date: 2026-12-26 · Status: Accepted for implementation; release pending Scott’s review.
+Date: 2026-12-26 · Status: Accepted · Released 2026-12-26.
 
 ## Context
 
@@ -18,4 +18,4 @@ Humans share one device. Each seat can be human or computer, including all-human
 - Four-player scores and pegs belong to teams; three-player boards have three separate tracks.
 - This extends decision 0005’s two-player cribbage rule; its fairness and other games’ rules remain in force.
 - Pass-and-play relies on players handing over the device and respecting privacy. It does not protect cards from developer tools on the shared device.
-- Physical-device touch accuracy and VoiceOver require Scott’s review before release.
+- Physical-device touch accuracy and VoiceOver remain pending; Scott approved release with these review gaps recorded.
