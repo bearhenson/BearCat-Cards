@@ -6,8 +6,14 @@ Changes people can see, newest first, in the [Keep a Changelog](https://keepacha
 
 ### Added
 
+- Poker: no-limit Texas Hold'em for 2–8 players, with up to seven computer players and any number of people sharing the device. It has hints with your chances, illustrated instructions and a list of which hands win.
+- Four new computer players at the poker table: Juno, Otis, Pepper and Rusty.
 - Cribbage for 2–4 players with human or computer control at every seat: three-player individual games, four-player partnerships, private pass-and-play handoffs, and remembered player choices.
 - A third cribbage scoring track for three-player games and a readable, scrolling table for enlarged text.
+
+### Changed
+
+- The Play button on the home page stays in sight when a game's choices are taller than the screen.
 
 ## 2026-12-25
 

@@ -26,6 +26,27 @@
   });
   tiles.forEach((b) => $(GAMES[b.dataset.game].computer ? "versusGames" : "soloGames").append(b));
 
+  /** How many at the poker table, and how many of them are people. */
+  function pokerSetup() {
+    const setup = make("div", "seat-setup");
+    const draw = () => {
+      const seats = Games.pokerSeats(), players = seats.length, people = seats.filter((s) => s === "human").length;
+      const row = (title, from, to, now, pick) => make("div", "", make("h3", "", title),
+        choice(title, Array.from({ length: to - from + 1 }, (_, i) => [i + from, String(i + from)]), now, (n) => {
+          pick(n);
+          draw();
+          setup.querySelector(`[aria-label="${title}"] [aria-pressed="true"]`).focus();
+        }));
+      const keep = (next) => save("poker-seats", JSON.stringify({ players, people, ...next }));
+      setup.replaceChildren(
+        row("Players at the table", 2, 8, players, (n) => keep({ players: n, people: Math.min(people, n) })),
+        row("People sharing this device", 1, players, people, (n) => keep({ people: n })),
+        make("p", "goal", people === players ? "Everyone is a person. Pass the device when it asks." : `${players - people === 1 ? "The computer plays the other seat" : `The computer plays the other ${players - people}`}.${people > 1 ? " Pass the device when it asks." : ""}`));
+    };
+    draw();
+    return setup;
+  }
+
   function showGame() {
     const { name, goal, option } = GAMES[game];
     tiles.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === game)));
@@ -51,6 +72,7 @@
       drawSeats();
       $("option").append(setup);
     }
+    if (game === "poker") $("option").append(pokerSetup());
     $("howBtn").setAttribute("aria-label", `How to play ${name}`);
     $("playBtn").textContent = `Play ${name}`;
   }

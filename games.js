@@ -298,7 +298,53 @@
       controls: "Tap a card to play it. The cards you can't play yet are darker. Hint is always there to help.",
       picture: [[66, 0, 19, 1], [42, 14, 19, 1], [90, 14, 19, 1], [66, 28, 19, 1], ...Array.from({ length: 8 }, (_, i) => [24 + i * 12, 63, 18, 1])],
     },
+    poker: {
+      name: "Poker",
+      tagline: "Texas Hold’em for up to 8",
+      computer: true,
+      option: { label: "Blinds go up", choices: [[5, "Every 5 hands", "shorter"], [10, "Every 10 hands", "longer"]] },
+      create: (every) => new Poker({ players: pokerSeats().length, every }),
+      stats: [["Your chips", (g, table) => g.chips[table.front].toLocaleString()], ["Pot", (g) => g.pot.toLocaleString()], ["Blinds", (g) => `${g.small}/${g.big}`]],
+      goal: "Win everyone’s chips. Each hand, the best five cards take the pot, or the last player who hasn’t folded.",
+      steps: [
+        { title: "Two cards of your own", text: "Only you see them. Make your best five from these and the five that come in the middle.", cards: ["AS", "KS"] },
+        { title: "Share five in the middle", text: "Three are turned over, then one, then one more. Everyone can use them.", cards: ["QS", "7H", "2C", "KD", "9S"] },
+        { title: "Bet before each turn", text: "Call to match the bet, raise to make it bigger, or fold to give up the hand. If there’s nothing to match, you can check: stay in for free.", cards: ["back", "back", ">", "KH"] },
+      ],
+      ranks: [
+        ["Straight flush", "A straight in one suit", ["5H", "6H", "7H", "8H", "9H"]],
+        ["Four of a kind", "", ["9S", "9H", "9C", "9D"]],
+        ["Full house", "Three of a kind and a pair", ["KS", "KH", "KD", "4C", "4S"]],
+        ["Flush", "Five in one suit", ["2D", "6D", "9D", "JD", "KD"]],
+        ["Straight", "Five in a row", ["4S", "5H", "6C", "7D", "8S"]],
+        ["Three of a kind", "", ["7S", "7H", "7D"]],
+        ["Two pair", "", ["JS", "JH", "3C", "3D"]],
+        ["Pair", "", ["10S", "10D"]],
+        ["High card", "When nobody has a pair", ["AC"]],
+      ],
+      tips: [
+        "Two players put chips in before the cards are dealt. These are the blinds. They move round the table, and they go up as the game goes on.",
+        "If everyone else folds you win the pot, whatever you have. That’s how a bluff works.",
+        "Out of chips in the middle of a hand? You’re all in: you stay, and can win as much from each player as you put in.",
+        "The same hand is a tie-break: the higher cards win, and if they’re all the same the pot is shared.",
+        "Everyone starts with 1,000 chips. They’re just for fun and never real money.",
+        "Playing with friends? Pass the device when asked. Your cards stay hidden until you say it’s yours.",
+      ],
+      controls: "Use the buttons to fold, call or raise. Hint gives your chances and a suggestion.",
+      picture: [...Array.from({ length: 5 }, (_, i) => [25 + i * 21, 27, 17, 1]), [30, 0, 12], [38, 0, 12], [66, 0, 12], [74, 0, 12], [102, 0, 12], [110, 0, 12], [52, 60, 20, 1], [78, 60, 20, 1]],
+    },
   };
+
+  /** Who sits where at the poker table: the people first, then the computer. */
+  function pokerSeats() {
+    let players = 4, people = 1;
+    try {
+      const saved = JSON.parse(UI.load("poker-seats"));
+      if (Number.isInteger(saved.players) && saved.players >= 2 && saved.players <= 8) players = saved.players;
+      if (Number.isInteger(saved.people) && saved.people >= 1 && saved.people <= players) people = saved.people;
+    } catch { /* you and three others */ }
+    return Array.from({ length: players }, (_, i) => (i < people ? "human" : "computer"));
+  }
 
   function cribbageSeats() {
     try {
@@ -333,6 +379,11 @@
     }));
     const body = make("div", "panel-body how",
       make("p", "how-goal", make("b", "", "The goal "), g.goal), steps,
+      ...(g.ranks ? [make("div", "how-ranks", make("h3", "", "Best hand to worst"), make("ol", "", ...g.ranks.map(([name, text, cards]) => {
+        const row = make("div", "rank-cards small tiny", ...cards.map(sample));
+        row.setAttribute("aria-hidden", "true");
+        return make("li", "", row, make("div", "", make("b", "", name), ...(text ? [make("small", "", text)] : [])));
+      })))] : []),
       make("div", "how-tips", make("h3", "", "Good to know"), make("ul", "", ...g.tips.map((t) => make("li", "", t)))),
       make("p", "how-controls", icon("hint"), g.controls || "Tap a card to play it, or drag it. Undo and Hint are always there to help."));
     UI.save("known-" + id, "yes");
@@ -367,7 +418,7 @@
   }
 
   globalThis.Games = {
-    GAMES, SHAPE, WIDEST, wide, spots, howTo, thumbnail, optionOf, cribbageSeats,
+    GAMES, SHAPE, WIDEST, wide, spots, howTo, thumbnail, optionOf, cribbageSeats, pokerSeats,
     setOption: (id, value) => UI.save("option-" + id, String(value)),
     known: (id) => UI.load("known-" + id) === "yes",
   };

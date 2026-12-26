@@ -1,6 +1,6 @@
 # BearCat Cards architecture
 
-How BearCat Cards is put together, as of 25 December 2026. The README describes the features; this page is how the parts fit. Big choices and why we made them are in `docs/adr/`.
+How BearCat Cards is put together, as of 26 December 2026. The README describes the features; this page is how the parts fit. Big choices and why we made them are in `docs/adr/`.
 
 ## The big picture
 A static web app: plain HTML, CSS and JavaScript, with no build step, framework or server of its own. GitHub Pages serves it from `main` at https://bearhenson.github.io/BearCat-Cards/, so whatever is merged goes live a minute or so later.
@@ -11,10 +11,10 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 | Home page | `index.html`, `styles.css`, `app.js` | Choosing a game and its level, and opening it |
 | Games | `games.js` | Each game's name, levels, layout for any screen, and how-to-play |
 | Solitaire rules | `solitaire-engine.js`, `solo-engines.js` | Klondike, and TriPeaks, Golf and Spider. No screen, so they can be tested. All answer the same calls |
-| Rules against the computer | `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js`, `cribbage-engine.js` | The rules, the computer's choices and the hints. No screen, so whole games can be tested |
+| Rules against the computer | `gin-engine.js`, `blackjack-engine.js`, `hearts-engine.js`, `cribbage-engine.js`, `poker-engine.js` | The rules, the computer's choices and the hints. No screen, so whole games can be tested |
 | What every table shares | `table.js` | The bars, cards, messages, pausing, the keyboard and the winning celebration |
 | Solitaire table | `solitaire.js`, `solitaire.css` | One table for every solitaire game: dealing, taps, drags, hints, the clock and winning |
-| Tables against the computer | `versus.js`, `versus.css` | Taking turns, the other players, and the end of each hand in Gin Rummy, Blackjack, Cribbage and Hearts |
+| Tables against the computer | `versus.js`, `versus.css` | Taking turns, the other players, and the end of each hand in Gin Rummy, Blackjack, Cribbage, Hearts and Poker |
 | Cards | `cards.js`, `cards.css` | How a card is drawn, front and back, at any size |
 | Look and sound | `look.js` | The Make it yours panel (backs, faces, table, sound), what was chosen, and the photo credits |
 | Pictures | `pictures.js`, `my-pictures.js` | NASA and Unsplash photos with their credits, and My pictures: the player's own pictures and every photo they've chosen |
@@ -30,6 +30,8 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 3. The table draws whatever the engine says. Cards get their two sides from `look.js`, which sends a "look" event when the player changes something, so a game in progress changes too.
 
 Cribbage’s multiplayer update (decision 0006, released 26 December 2026) reuses `versus.js`. The engine tracks seats independently of scoring tracks: three players score individually and four use two alternating teams. The table reads the saved seat types, runs computer turns and reveals one human hand at a time behind a named handoff screen.
+
+Poker (decision 0007) uses the same handoff, which now lives in the part of `versus.js` every game shares. Its engine keeps the betting, side pots and finishing places. The computer estimates its chances by dealing the unseen cards at random a few hundred times.
 ## Adding a game
 **Solitaire:** write its rules with the calls listed at the top of `solo-engines.js`, add tests, then add an entry in `games.js`: name, levels, layout, scores and how to play.
 
@@ -37,7 +39,7 @@ Cribbage’s multiplayer update (decision 0006, released 26 December 2026) reuse
 
 ## What it keeps
 All on this device, and nothing is sent anywhere:
-- `localStorage`, under names starting `bearcat-`: the game, each game's level, which instructions have been seen, the photos in use with their credits, the felt, the card sounds, the music and its volume, the number of wins at each game, and the cribbage seat configuration (`cribbage-seats`, a validated array of 2–4 human/computer choices; released 26 December 2026).
+- `localStorage`, under names starting `bearcat-`: the game, each game's level, which instructions have been seen, the photos in use with their credits, the felt, the card sounds, the music and its volume, the number of wins at each game, and the cribbage seat configuration (`cribbage-seats`, a validated array of 2–4 human/computer choices; released 26 December 2026), and how many players and people sit at the poker table (`poker-seats`).
 - IndexedDB (`bearcat-cards`): the player's own pictures, shrunk to at most 2,000 pixels, and the details and credit of each NASA and Unsplash photo they chose. Those photos still load from the web.
 
 ## Outside services

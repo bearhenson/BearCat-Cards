@@ -116,3 +116,40 @@ test("cribbage: saved seat choices accept only two to four human or computer pla
     assert.equal(JSON.stringify(context.Games.cribbageSeats()), saved);
   }
 });
+
+test("poker: only the person holding the device sees their cards, until the hands are shown", () => {
+  const { Poker } = require("../poker-engine.js");
+  const context = vm.createContext({ UI: { make() { return {}; } }, Klondike: { nameOf: String }, Games: {}, Look: {}, document: {}, Poker });
+  const load = (file) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context);
+  load("table.js");
+  context.Table.opener = (Kind) => ({ open: () => Object.create(Kind.prototype) });
+  load("versus.js");
+  const table = context.Versus.open({ game: "poker" });
+  const el = () => ({ style: { setProperty() {} }, classList: { toggle() {} }, replaceChildren() {}, setAttribute() {}, lastChild: { setAttribute() {} } });
+  const game = new Poker({ players: 4, random: () => 0.4 });
+  const spot = { x: 0, y: 0, step: 50 };
+  Object.assign(table, {
+    game, front: 1, viewer: 1,
+    players: ["human", "human", "computer", "computer"].map((type, i) => ({ type, name: `Player ${i + 1}` })),
+    plates: Array.from({ length: 4 }, () => ({ el: el(), face: {}, title: el(), note: {}, did: el() })),
+    layout: { w: 60, W: 375, face: 34, cell: { w: 90, h: 80 }, cells: [spot, spot, spot], board: spot, hand: spot, me: [0, 0, 90, 80], pot: spot },
+    mineTag: { firstChild: {} }, potTag: { style: {} },
+  });
+  const seen = () => game.seats.filter((p) => game.hands[p].some((c) => table.places().get(c)?.up));
+  assert.deepEqual(seen(), [1]);
+  table.viewer = null;
+  assert.deepEqual(seen(), [], "nobody's while the device is passed");
+  assert.equal(table.mineTag.firstChild.textContent, "", "and nothing says what the hand makes");
+  while (game.phase !== "done") { if (game.phase === "street") game.nextStreet(); else game.call(); }
+  assert.deepEqual(seen(), [0, 1, 2, 3]);
+});
+
+test("poker: saved seats accept only two to eight players, with at least one person", () => {
+  let saved = null;
+  const context = vm.createContext({ UI: { load: () => saved } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "games.js"), "utf8"), context);
+  const seats = (value) => { saved = value; return context.Games.pokerSeats().map((s) => s[0]).join(""); };
+  for (const bad of [null, "broken", "null", "{}", '{"players":9,"people":0}', '{"players":"8","people":2.5}']) assert.equal(seats(bad), "hccc");
+  assert.equal(seats('{"players":8,"people":3}'), "hhhccccc");
+  assert.equal(seats('{"players":2,"people":2}'), "hh");
+});

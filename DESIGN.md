@@ -6,12 +6,12 @@ Notion is the master. Apply Scott's shared DESIGN-STANDARD.md in Project Docs un
 Scott, and anyone Scott shares it with, who want a relaxed card game. The main action is playing: from the home page it's one tap.
 
 ## Personality and delight
-A friendly bear and cat at a beautiful card table. The cards are the heart of it: ivory with serif numbers, fine gold lines, bear kings, cat queens, bearcat jacks and a paw print in every ace. The picture belongs on the back, like a souvenir deck. Cards fly out when dealt, a card with nowhere to go gives a small shake, streaks and finished suits get a cheer, and a win brings confetti, a fanfare, three hopping friends and the deck bouncing off the table. Cards make small, soft sounds as they shuffle, deal, turn and land. Against the computer you sit down with friends: Cleo the cat, Bruno the bear and Binx the bearcat.
+A friendly bear and cat at a beautiful card table. The cards are the heart of it: ivory with serif numbers, fine gold lines, bear kings, cat queens, bearcat jacks and a paw print in every ace. The picture belongs on the back, like a souvenir deck. Cards fly out when dealt, a card with nowhere to go gives a small shake, streaks and finished suits get a cheer, and a win brings confetti, a fanfare, three hopping friends and the deck bouncing off the table. Cards make small, soft sounds as they shuffle, deal, turn and land. Against the computer you sit down with friends: Cleo the cat, Bruno the bear and Binx the bearcat, joined at the poker table by Juno, Otis, Pepper and Rusty.
 
 ## Key flows and feedback
 - **Play:** pick a game from its picture, choose a level, play. The last choices are remembered.
 - **Learn:** the first time a game is played, How to play opens over the table: the goal, three illustrated steps and a few tips. It's also on the home page and in the pause menu.
-- **Against the computer:** one line on the table always says whose turn it is and what to do. In Gin, matched cards turn gold and the card just drawn has a ring. In Hearts, cards that can't be played are darker. In Cribbage, the pegs move on a wooden board, and each hand's points are counted for you and explained. The computer waits a moment before each card so play is easy to follow, and waits while the game is paused. There's no undo, because it would show hidden cards.
+- **Against the computer:** one line on the table always says whose turn it is and what to do. In Gin, matched cards turn gold and the card just drawn has a ring. In Hearts, cards that can't be played are darker. In Cribbage, the pegs move on a wooden board, and each hand's points are counted for you and explained. In Poker, each seat shows its chips and last move, the winning five cards turn gold, and your hand is named for you. The computer waits a moment before each card so play is easy to follow, and waits while the game is paused. There's no undo, because it would show hidden cards.
 - **Make it yours:** one panel with Backs, Faces, Table and Sound, and a live preview. It opens from the home page or a game, changes apply straight away, and the clock waits. Backs and tables use the same picker: Nature, Space or My pictures, which keeps every photo chosen so it can be used again.
 - **Credits:** the photographer is named under the picker and in a small label on the table. The label opens Photo credits, with a link to every photo and photographer.
 - **Stuck, lost or won:** Hint points at a helpful move and says so in words. In solitaire, running out of moves offers undo, the same deal or a new one. Spider says why it can't deal when a column is empty.
@@ -19,7 +19,7 @@ A friendly bear and cat at a beautiful card table. The cards are the heart of it
 - **Full screen:** a button at the top of the home page, with its name on wide screens, and beside Cards, table and sound in every game. In landscape at 300 CSS pixels high or less, **More** holds full screen, Cards, table and sound, and photo credits. Pause and play controls stay on the table. It fills the screen and turns into Exit full screen. If the browser can't, a panel gives the Home Screen steps. It's hidden in the Home Screen app.
 
 ## Devices and adaptation
-iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard. Every game works out its own card size from the space it has. TriPeaks and Golf put the stock under the cards, or beside them when that allows bigger cards. On a phone held sideways the bars move to the left and right edges, Klondike's suit piles go down the right, and Spider's stock goes down the left. Below 78 pixels wide, cards show a bigger number and one large mark. Gin and Hearts show your hand in one row, or two on an upright phone.
+iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard. Every game works out its own card size from the space it has. TriPeaks and Golf put the stock under the cards, or beside them when that allows bigger cards. On a phone held sideways the bars move to the left and right edges, Klondike's suit piles go down the right, and Spider's stock goes down the left. Below 78 pixels wide, cards show a bigger number and one large mark. Gin and Hearts show your hand in one row, or two on an upright phone. Poker seats up to seven others in rows along the top of a phone, or round an oval table where there's room.
 
 ## Accessibility and acceptance
 - Everything can be played from the keyboard, with visible focus. Tab follows the piles or the order of the hand. Panels take focus and give it back. Resuming from Pause restores the previous control or playable card, with Pause as the fallback.
@@ -30,6 +30,17 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 - Buttons are at least 44 pixels. Cards can't always be: on an iPhone 13 mini held upright they're about 48 pixels wide in Klondike and Golf, 41 in TriPeaks and 32 in Spider, because ten columns have to fit. Sideways, Spider's cards are about 45. In a Hearts hand of 13, cards overlap: about 50 pixels of each show upright and about 42 sideways.
 
 ## Review evidence and open issues
+
+**26 December 2026, Poker (before release), in a Chromium test browser with emulated sizes, not real devices:**
+
+- Users: one person against 1–7 computer players, or up to eight people sharing one device. Acceptance: every seat, the shared cards, your hand and the betting buttons fit on one screen without scrolling at normal text size, and nobody's cards show while the device is passed.
+- Seen at 375 × 629, 734 × 331, 734 × 260, 744 × 1133 and 1133 × 744, mostly with eight players: the home page choices, betting, raising, the hands being shown and the result. Also seen on a busy striped background on the phone, both ways up.
+- A script played whole games through the real buttons at those sizes and 1328 × 730, with 2, 3, 5, 6 and 8 players and 1, 2 or 3 people, with no errors. No button was smaller than 44 pixels, and no face-up card showed during a handoff. It found seats and labels overlapping, which were fixed.
+- At 200% text on an emulated phone, both ways up, the table scrolls and the game's own words don't overlap. The scores in the bar at the top crowd its buttons there.
+- H and C work from the keyboard. Reduce Motion was on for the scripted games.
+- The other eight games still open and start without errors, and a Cribbage handoff still works.
+- All 77 Node tests pass, including 28 whole poker games with 2–8 players that keep every chip.
+- Still pending: real iPhone 13 mini, iPad mini 6 and MacBook Air in Safari, VoiceOver, touch accuracy, measured contrast, and offline.
 
 **26 December 2026, multiplayer release verification:**
 
