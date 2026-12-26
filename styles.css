@@ -283,3 +283,25 @@ h1 span { color: var(--red); }
 .crib-seat > b { min-width: 52px; }
 .crib-seat .seg { flex: 1; }
 .crib-setup .goal { margin-top: 12px; }
+
+.seat-setup h3 { margin: 12px 0 6px; font-size: 0.95rem; }
+.seat-setup .seg button { padding: 4px 0; }
+.seat-setup .goal { min-height: 0; margin-top: 10px; }
+
+/* Which hands win, best first */
+.how-ranks ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px 16px; margin-top: 8px; list-style: none; }
+.how-ranks li { display: flex; align-items: center; gap: 12px; }
+.how-ranks small { display: block; color: var(--ink-soft); font-size: 0.85rem; line-height: 1.25; }
+.rank-cards { --w: 26px; display: flex; flex: none; gap: 2px; width: 138px; }
+
+/* Five games in a row where they fit */
+@media (min-width: 700px) and (min-height: 600px) {
+  #versusGames { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+  #versusGames .game-name { font-size: 1rem; }
+  #versusGames .game-tile small { font-size: 0.8rem; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) { #versusGames .game-name { font-size: 0.88rem; } }
+/* Setting up a table can be taller than the screen: Play stays in reach */
+#home { scroll-padding-bottom: 76px; }
+#playBtn { position: sticky; bottom: 4px; z-index: 2; }
+#playBtn:not(:active) { box-shadow: 0 4px 0 var(--red-deep), 0 2px 0 9px var(--paper); }

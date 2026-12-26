@@ -1,8 +1,8 @@
 /* The games against the computer, on the shared table (table.js): Gin Rummy
    with Cleo the cat, Blackjack with Bruno the bear dealing, Cribbage with Binx
-   the bearcat, and Hearts with all three. The rules and the computer's choices
-   are in gin-engine.js, blackjack-engine.js, cribbage-engine.js and
-   hearts-engine.js.
+   the bearcat, Hearts with all three, and Poker with up to seven of them. The
+   rules and the computer's choices are in gin-engine.js, blackjack-engine.js,
+   cribbage-engine.js, hearts-engine.js and poker-engine.js.
 
      Versus.open({ game: "gin", onClose() {} });
 
@@ -44,7 +44,7 @@
     return Array.from({ length: n }, (_, i) => left + i * apart);
   }
 
-  // ---------- What the three tables share ----------
+  // ---------- What these tables share ----------
   class Versus extends Table {
     buildTable() {
       this.stats = this.def.stats.map(([label, value]) => ({ label, value, el: make("b") }));
@@ -118,7 +118,38 @@
       this.prompt.classList.toggle("loud", !!this.saying);
     }
 
+    // ---------- People sharing the device ----------
+    /** Hides every hand until the next person says the device is theirs. */
+    reveal(who) {
+      if (this.viewer === who) return true;
+      this.viewer = null;
+      this.quiet();
+      this.render();
+      this.showSheet(`Pass to ${this.name(who)}`, [make("p", "", "Keep your hand private. When the device is yours, reveal your cards.")], [
+        ["", `Show ${this.name(who)}’s hand`, () => {
+          this.viewer = who;
+          this.cover(false);
+          this.render();
+          (this.felt.querySelector(".sol-card.tap") || this.firstButton || this.hintBtn).focus({ preventScroll: true });
+        }],
+        ["quiet", "Choose another game", () => this.close()],
+      ]);
+      return false;
+    }
+    hideHand() {
+      if (this.humans > 1) {
+        this.viewer = null;
+        this.clearHint();
+        this.felt.classList.add("still");
+        this.render();
+        void this.felt.offsetWidth;
+        this.felt.classList.remove("still");
+      }
+    }
+
     // ---------- Drawing ----------
+    /** Where the keyboard goes when it's time to do something. */
+    get firstButton() { return this.actions.querySelector("button"); }
     positionBox(el, x, y, w, h) {
       Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     }
@@ -168,7 +199,7 @@
       this.orderCards([...places].filter(([, spot]) => spot.tap).map(([card]) => this.cards[card]));
       // Whatever had the focus may be gone: carry on from the nearest thing to do.
       if (focused && (!active.isConnected || active.tabIndex < 0)) {
-        (this.actions.querySelector("button") || this.felt.querySelector(".sol-card.tap") || this.hintBtn).focus({ preventScroll: true });
+        (this.firstButton || this.felt.querySelector(".sol-card.tap") || this.hintBtn).focus({ preventScroll: true });
       }
     }
 
@@ -755,33 +786,6 @@
     get choosingSeat() { return this.players.findIndex((p, i) => p.type === "human" && !this.game.kept[i]); }
     get actingSeat() { return this.game.phase === "crib" ? this.choosingSeat : this.game.turn; }
 
-    reveal(who) {
-      if (this.viewer === who) return true;
-      this.viewer = null;
-      this.quiet();
-      this.render();
-      this.showSheet(`Pass to ${this.name(who)}`, [make("p", "", "Keep your hand private. When the device is yours, reveal your cards.")], [
-        ["", `Show ${this.name(who)}’s hand`, () => {
-          this.viewer = who;
-          this.cover(false);
-          this.render();
-          (this.felt.querySelector(".sol-card.tap") || this.hintBtn).focus({ preventScroll: true });
-        }],
-        ["quiet", "Choose another game", () => this.close()],
-      ]);
-      return false;
-    }
-    hideHand() {
-      if (this.humans > 1) {
-        this.viewer = null;
-        this.clearHint();
-        this.felt.classList.add("still");
-        this.render();
-        void this.felt.offsetWidth;
-        this.felt.classList.remove("still");
-      }
-    }
-
     buildTable() {
       super.buildTable();
       this.tags = [0, 1].map(() => make("span", "vs-tag")); // the count, and whose crib it is
@@ -798,7 +802,7 @@
 
     layOut(W, H, side, plate) {
       const textSize = parseFloat(getComputedStyle(this.prompt).fontSize), large = textSize > 22;
-      this.root.classList.toggle("crib-large", large);
+      this.root.classList.toggle("big-text", large);
       W = this.felt.clientWidth;
       H = this.felt.clientHeight;
       side = !large && wide(W, H);
@@ -861,7 +865,7 @@
       const others = this.players.map((_, who) => who).filter((who) => who !== viewer);
       this.plates.forEach((p, who) => { p.el.hidden = who === viewer; });
       others.forEach((who, seat) => {
-        const single = others.length === 1, compact = this.felt.classList.contains("side"), large = this.root.classList.contains("crib-large"), slot = (compact && !single ? W * 0.5 : W) / others.length;
+        const single = others.length === 1, compact = this.felt.classList.contains("side"), large = this.root.classList.contains("big-text"), slot = (compact && !single ? W * 0.5 : W) / others.length;
         const x = single ? 0 : seat * slot;
         this.positionBox(this.plates[who].el, x, 0, single && !large ? plate.w : slot, large ? 64 : single ? plate.h - 12 : compact ? 26 : 64);
         this.plates[who].note.textContent = g.players === 4 ? `Team ${g.team(who) + 1}` : "";
@@ -1019,7 +1023,347 @@
     }
   }
 
-  const KINDS = { gin: GinTable, blackjack: BlackjackTable, cribbage: CribbageTable, hearts: HeartsTable };
+  // ---------- Poker ----------
+  const REGULARS = [CLEO, BRUNO, BINX, { name: "Juno", card: 37 }, { name: "Otis", card: 25 }, { name: "Pepper", card: 50 }, { name: "Rusty", card: 49 }];
+  const TOLD = { fold: ["folds", "fold"], check: ["checks", "check"], call: ["calls", "call"], bet: ["bets", "bet"], raise: ["raises to", "raise to"], "all in": ["is all in with", "are all in with"] };
+  const lower = (s) => s[0].toLowerCase() + s.slice(1);
+  const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0]);
+  const nth = (n) => n + (["", "st", "nd", "rd"][n] || "th"); // up to eight players
+
+  class PokerTable extends Versus {
+    seats() {
+      if (!this.players) {
+        const seats = Games.pokerSeats(), people = seats.filter((s) => s === "human").length;
+        let next = 0;
+        this.players = seats.map((type, i) => ({ type, ...(type === "human" ? { name: people > 1 ? `Player ${i + 1}` : "You" } : REGULARS[next++]) }));
+      }
+      return this.players;
+    }
+    name(who) { return this.players[who].name; }
+    isHuman(who) { return this.players[who].type === "human"; }
+    /** People still playing. One alone never has to hide their cards. */
+    get humans() { return this.game.seats.filter((p) => this.isHuman(p) && this.game.before[p]).length; }
+
+    plate({ name, card }) {
+      const note = make("span", "vs-note"), did = make("span", "pk-did"), title = make("b", "", name);
+      const face = card === undefined ? make("div", "vs-portrait pk-num", name.split(" ")[1] || "") : Cards.portrait(card);
+      face.setAttribute("aria-hidden", "true");
+      return { el: make("div", "vs-plate pk-seat", face, title, note, did), face, title, note, did };
+    }
+
+    buildTable() {
+      this.front = 0; // whose seat is nearest: the person playing, or the last one who did
+      super.buildTable();
+      this.oval = make("div", "pk-oval");
+      this.mineTag = make("div", "pk-mine", make("span")); // what your cards make
+      this.potTag = make("span", "vs-tag");
+      this.felt.prepend(this.oval);
+      this.felt.append(this.mineTag, this.potTag);
+      this.felt.classList.add("pk-felt");
+    }
+
+    /** The others sit round an oval where there's room, and otherwise in rows
+     *  along the top. Your cards are at the bottom, or beside the middle ones
+     *  on a phone on its side. */
+    layOut(W, H, side) {
+      const rivals = this.players.length - 1, text = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+      const large = text > 1.35, lines = text * 46;
+      this.root.classList.toggle("big-text", large);
+      this.felt.style.setProperty("--need", "0px");
+      W = this.felt.clientWidth;
+      const cols = large ? Math.max(1, Math.min(rivals, Math.floor(W / (88 * text)))) : side || rivals < 5 ? rivals : Math.ceil(rivals / 2);
+      const rows = Math.ceil(rivals / cols);
+      if (large) this.felt.style.setProperty("--need", `${rows * (lines + 44) + 390 + 180 * text}px`);
+      H = this.felt.clientHeight;
+      side = !large && side;
+      const roomy = !large && !side && W >= 700 && H >= 560;
+      this.felt.classList.toggle("side", side);
+      this.felt.classList.toggle("roomy", roomy);
+      const cellW = roomy ? 136 : Math.min(150, W / cols);
+      const face = roomy ? 58 : Math.min(large || side ? 34 : rows > 1 ? 38 : 46, (cellW - 6) / 2.1); // with two cards beside it
+      const cell = { w: cellW, h: face + lines * (roomy ? 1.25 : 1) + 4 };
+      const cx = W / 2, cells = [];
+      let w, board, hand, me, mine, pot, say, acts;
+      this.oval.hidden = !roomy;
+      if (side) {
+        const sayH = 30, actsH = 48;
+        w = Math.min((W - 90 - 44) / 7.2, (H - cell.h - sayH - actsH - 34) / SHAPE, 100);
+        const h = w * SHAPE, y = cell.h + 4 + (H - cell.h - h - sayH - actsH - 30) / 2;
+        const left = 90 + (W - 90 - w * 7.2 - 44) / 2;
+        board = { x: left, y, step: w + 4 };
+        hand = { x: left + w * 5 + 44, y, step: w * 1.05 };
+        me = [0, y, 88, h];
+        mine = [0, y + h + 1, Math.min(W, hand.x + w * 2.05 + 10), 24]; // to the right, so it can be long
+        pot = { x: left + w * 2.5 + 8, y: y + h + 13 };
+        acts = [0, H - actsH, W, actsH];
+        say = [0, H - actsH - sayH, W, sayH];
+      } else {
+        const sayH = (roomy ? 40 : 38) * (large ? text * 1.3 : 1), actsH = roomy ? 64 : large ? 170 : 54, own = large ? lines + 8 : 0; // your name and hand, above your cards
+        const rx = roomy ? Math.min(W / 2 - cell.w / 2, 560) : 0;
+        const across = roomy && rivals > 4 ? 2 * (rx * 0.93 - cell.w / 2 - 10) : W;
+        const top = roomy ? cell.h + 34 : rows * cell.h + 6, tagH = 28 * text;
+        w = Math.min((across - 24) / 5, (H - top - tagH - sayH - actsH - own - 26) / 2 / SHAPE, roomy ? 112 : WIDEST);
+        const h = w * SHAPE, handY = H - h, room = Math.max(0, H - top - tagH - sayH - actsH - own - 26 - h * 2);
+        const actsY = handY - own - 14 - actsH - (roomy ? 0 : room * 0.2), sayY = actsY - sayH;
+        let boardY = top + room * 0.4;
+        if (roomy) {
+          // Two seats down each side need the height: a wide screen has one, and the rest along the top.
+          const area = sayY - 6, flat = rivals > 4 && (area - cell.h) * 0.48 < cell.h + 8, dip = flat ? 1 : 1.2;
+          const ry = Math.min((area - cell.h) / dip, rx * 1.05);
+          const cy = cell.h / 2 + ry + Math.max(0, area - cell.h - ry * dip) / 2;
+          const span = Math.min(204, 60 * (rivals - 1));
+          for (let i = 0; i < rivals; i++) {
+            const along = flat ? (i === 0 ? -1 : i === rivals - 1 ? 1 : 0.66 * ((2 * (i - 1)) / (rivals - 3) - 1))
+              : Math.cos(((90 + span / 2 - (rivals > 1 ? (i * span) / (rivals - 1) : 0)) * Math.PI) / 180);
+            const low = !flat && span > 180 && (i === 0 || i === rivals - 1) ? -1 : 1; // just past the middle
+            cells.push({ x: cx + rx * along, y: cy - low * ry * Math.sqrt(1 - along * along) - cell.h / 2 });
+          }
+          boardY = Math.min(sayY - tagH - h - 4, Math.max(cy - ry + cell.h / 2 + ry * 0.17 + 14, cy - h / 2));
+          this.positionBox(this.oval, cx - rx, cy - ry, rx * 2, Math.min(ry * 2, H - (cy - ry)));
+        }
+        const step = Math.min(w * 1.08, (across - w) / 4);
+        board = { x: cx - w / 2 - step * 2, y: boardY, step };
+        hand = { x: cx - w * 1.03, y: handY, step: w * 1.06 };
+        const beside = Math.min(cx - w * 1.03 - 6, 220);
+        me = large ? [0, handY - own - 4, W * 0.42, own] : [cx - w * 1.03 - 6 - beside, handY, beside, h];
+        mine = large ? [W * 0.42, handY - own - 4, W * 0.58, own] : [cx + w * 1.03 + 6, handY, beside, h];
+        pot = { x: cx, y: boardY + h + tagH / 2 };
+        acts = [0, actsY, W, actsH];
+        say = [0, sayY, W, sayH];
+      }
+      if (!cells.length) {
+        for (let i = 0; i < rivals; i++) {
+          const row = Math.floor(i / cols), n = row === rows - 1 ? rivals - cols * row : cols;
+          cells.push({ x: (W / n) * (i - row * cols + 0.5), y: row * cell.h });
+        }
+      }
+      this.positionBox(this.prompt, ...say);
+      this.positionBox(this.actions, ...acts);
+      this.positionBox(this.mineTag, ...mine);
+      return { w, h: w * SHAPE, W, face, cell, cells, board, hand, me, pot, away: { x: cx - w / 2, y: board.y } };
+    }
+
+    begin() {
+      const g = this.game;
+      this.raising = this.hurry = false;
+      this.outcome = this.told = "";
+      if (!g.round) this.front = 0;
+      this.viewer = this.humans === 1 ? g.seats.find((p) => this.isHuman(p) && g.before[p]) : null;
+      if (this.viewer !== null) this.front = this.viewer;
+      this.fresh();
+      this.flyOut([0, 1].flatMap((i) => g.hands.flatMap((h) => h.slice(i, i + 1))), this.layout.away);
+      if (g.round && g.round % g.every === 0 && g.big > this.blind) this.say(`The blinds go up to ${g.small} and ${g.big}`, 3000);
+      this.blind = g.big;
+      this.playOn();
+    }
+
+    get mine() { return this.game.phase === "bet" && this.game.turn === this.viewer; }
+    get canHint() { return this.mine; }
+    /** Nobody at the device has anything left to do in this hand. */
+    get watching() {
+      const g = this.game;
+      return ["bet", "street"].includes(g.phase) && !g.open && !g.live.some((p) => this.isHuman(p));
+    }
+    get firstButton() { return this.actions.querySelector(".main") || super.firstButton; }
+
+    reveal(who) {
+      this.front = who;
+      return super.reveal(who);
+    }
+
+    places() {
+      const g = this.game, { w, face, cell, cells, board, hand, me, pot, W } = this.layout, m = new Map();
+      const ended = ["done", "over"].includes(g.phase), shown = g.open || (ended && g.result.shown);
+      const best = ended && g.result.shown ? g.result.winners.flatMap((p) => Poker.bestFive([...g.hands[p], ...g.board])) : [];
+      g.board.forEach((c, i) => m.set(c, { x: board.x + i * board.step, y: board.y, z: 20 + i, up: true, meld: best.includes(c) }));
+
+      const n = this.players.length;
+      this.plates.forEach((p, who) => {
+        const seat = (who - this.front + n) % n, own = !seat, spot = own ? null : cells[seat - 1];
+        const inHand = g.hands[who].length > 0 && !g.folded[who], open = shown && inHand, won = ended && g.result.winners.includes(who);
+        p.face.hidden = own;
+        p.el.classList.toggle("pk-me", own);
+        const small = Math.min(face * 0.66, w * 0.9), wide = own ? 0 : small * 1.55;
+        p.el.style.setProperty("--a", `${face}px`);
+        p.el.style.setProperty("--shift", own ? "0px" : `${wide / 2 + 2}px`);
+        if (own) this.positionBox(p.el, ...me); else this.positionBox(p.el, spot.x - cell.w / 2, spot.y, cell.w, cell.h);
+
+        const out = !g.before[who] || (ended && !g.chips[who]);
+        p.title.replaceChildren(this.name(who), ...(g.button === who ? [make("i", "pk-dealer", "D")] : []));
+        if (g.button === who) { p.title.lastChild.setAttribute("role", "img"); p.title.lastChild.setAttribute("aria-label", ", the dealer"); }
+        p.note.textContent = out ? `Out, ${nth(g.place[who])}` : g.chips[who].toLocaleString();
+        const did = g.did[who];
+        p.did.textContent = won && !g.result.shown ? "Wins" : ended && open ? Poker.KINDS[Math.floor(Poker.score([...g.hands[who], ...g.board]) / 16 ** 5)]
+          : !did || (ended && did.what !== "fold") ? "" : `${upper(did.what)}${["fold", "check"].includes(did.what) ? "" : ` ${(did.what === "all in" ? g.put[who] : did.to).toLocaleString()}`}`;
+        p.did.classList.toggle("good", won);
+        p.el.classList.toggle("now", g.phase === "bet" && g.turn === who);
+        p.el.classList.toggle("gone", !inHand);
+
+        g.hands[who].forEach((c, i) => {
+          if (own) {
+            const seen = this.viewer === who;
+            m.set(c, { x: hand.x + i * hand.step, y: hand.y, z: 100 + i, up: seen || open, dim: g.folded[who] && seen, off: g.folded[who] && !seen, meld: won && best.includes(c) });
+          } else if (inHand) {
+            const wide = open ? Math.min((cell.w - 6) / 2, (face + 9) / SHAPE, w) : small, s = wide / w;
+            const all = wide * (open ? 2.04 : 1.55), left = open ? spot.x - all / 2 : spot.x + (face - wide * 1.55) / 2 + 2;
+            m.set(c, {
+              x: left + i * (all - wide), y: spot.y + face - wide * SHAPE + (open ? 4 : 0), s, z: 70 + i, up: open, meld: won && best.includes(c),
+              label: open ? `${this.name(who)} has the ${nameOf(c)}` : undefined,
+            });
+          }
+        });
+      });
+
+      const seen = this.viewer === this.front && g.hands[this.front].length && !g.folded[this.front];
+      this.mineTag.firstChild.textContent = seen ? Poker.describe([...g.hands[this.front], ...g.board]) : "";
+      this.potTag.textContent = ended ? "" : `Pot ${g.pot.toLocaleString()}`;
+      this.potTag.hidden = ended;
+      this.potTag.style.transform = `translate(${pot.x}px, ${pot.y}px) translate(-50%, -50%)`;
+      return m;
+    }
+
+    todo() {
+      const g = this.game;
+      if (this.outcome) return this.outcome;
+      if (this.raising) return `${g.high ? "Raise to" : "Bet"} how much?`;
+      if (this.mine) {
+        const owed = g.owed(), who = this.name(g.turn) === "You" ? "Your turn" : `${this.name(g.turn)}’s turn`;
+        return `${this.told ? this.told + ". " : ""}${who}: ${owed ? `${owed.toLocaleString()} to stay in` : "check or bet"}`;
+      }
+      return this.told;
+    }
+
+    /** What to offer for a raise: the least, half the pot, the pot, or everything. */
+    get amounts() {
+      const g = this.game, full = g.pot + g.owed();
+      const some = [g.least, g.high + Math.round(full / 20) * 10, g.high + full].filter((n) => n >= g.least && n < g.most);
+      return [...new Set(some)].sort((a, b) => a - b);
+    }
+    buttons() {
+      const g = this.game;
+      if (g.phase === "done" && this.outcome && !this.finished) return [["main", "Next hand", () => this.next()]];
+      if (this.watching && !this.hurry) return [["", "Skip to the end", () => this.skip()]];
+      if (!this.mine) return [];
+      if (this.raising) {
+        return [
+          ...this.amounts.map((n) => ["main", n.toLocaleString(), () => this.play("raise", n), `${g.high ? "Raise to" : "Bet"} ${n}`]),
+          ["", "All in", () => this.play("raise", g.most), `All in: bet all ${g.most}`],
+          ["", "Back", () => { this.raising = false; this.render(); }],
+        ];
+      }
+      const owed = g.owed();
+      return [
+        ...(owed ? [["", "Fold", () => this.play("fold"), "Fold: give up this hand"]] : []),
+        ["main", owed ? `Call ${owed.toLocaleString()}` : "Check", () => this.play("call"), owed ? `Call: put in ${owed}${owed === g.chips[g.turn] ? ", all your chips" : ""}` : "Check: stay in for free"],
+        ...(g.canRaise ? [["", g.high ? "Raise" : "Bet", () => { this.clearHint(); this.raising = true; this.render(); }]] : []),
+      ];
+    }
+    tap() { /* the buttons do it all */ }
+    shortcut(key, meta) {
+      if (meta || !this.mine) return false;
+      if (key === "f" && this.game.owed()) this.play("fold");
+      else if (key === "c") this.play("call");
+      else if (key === "r" && this.game.canRaise) { this.clearHint(); this.raising = true; this.render(); }
+      else return false;
+      return true;
+    }
+
+    play(what, to) {
+      if (!this.mine || !this.game.act({ what, to })) return;
+      this.raising = false;
+      this.clearHint();
+      this.tell();
+      this.hideHand();
+      this.playOn();
+    }
+    /** Puts the last thing someone did into words, with the sound of it. */
+    tell() {
+      const { news } = this.game;
+      if (!news) return;
+      const { who, what, to } = news, amount = ["fold", "check"].includes(what) ? "" : ` ${(what === "all in" ? this.game.put[who] : to).toLocaleString()}`;
+      this.told = `${this.name(who)} ${TOLD[what][this.name(who) === "You" ? 1 : 0]}${amount}`;
+      if (amount) Sounds.play("peg");
+    }
+
+    /** One step for the computer, or the next cards. */
+    step() {
+      const g = this.game;
+      if (g.phase === "street") { this.told = ""; g.nextStreet(); } else { g.act(g.choose()); this.tell(); }
+    }
+    /** Plays the others and turns cards over until it's a person's turn. */
+    async playOn() {
+      const g = this.game, turn = this.playing = {};
+      for (;;) {
+        this.render();
+        if (g.phase === "done" || g.phase === "over") { this.ended(); return; }
+        if (g.phase === "bet" && this.isHuman(g.turn)) {
+          if (this.reveal(g.turn)) this.keepFocus();
+          return;
+        }
+        if (!(await this.beat(g.phase === "street" ? (g.open ? 1300 : 900) : this.watching ? 450 : 750)) || turn !== this.playing) return;
+        this.step();
+      }
+    }
+    /** Buttons come and go with each turn: for the keyboard, start at the new ones. */
+    keepFocus() {
+      if (document.activeElement === document.body) this.firstButton?.focus({ preventScroll: true });
+    }
+    skip() {
+      const g = this.game;
+      this.playing = null;
+      this.hurry = true;
+      while (g.phase === "bet" || g.phase === "street") this.step();
+      this.playOn();
+    }
+    next() {
+      if (!this.game.nextHand()) return;
+      this.begin();
+    }
+
+    hint() {
+      if (!this.mine) return;
+      const g = this.game, rivals = g.live.length - 1, owed = g.owed();
+      const chance = Math.round(g.odds(g.turn, rivals, 900) * 100), { what } = g.choose({ plain: true });
+      const tip = what === "raise" ? (g.high ? "raise" : "bet") : what === "fold" ? "fold" : owed ? "call" : "check";
+      this.raising = false;
+      this.render();
+      this.say(`Try: ${tip}. Against ${rivals === 1 ? "any other hand" : `any ${rivals} hands`}, yours wins about ${chance}% of the time`, 5000);
+    }
+
+    get finished() {
+      return this.game.phase === "over" || !this.game.seats.some((p) => this.isHuman(p) && this.game.chips[p]);
+    }
+    /** Says who won the hand, and ends the game if it's over. */
+    async ended() {
+      const g = this.game, r = g.result, you = (p) => this.name(p) === "You";
+      const wins = (who, n) => `${and(who.map((p) => this.name(p)))} ${who.length > 1 ? "share" : you(who[0]) ? "win" : "wins"} ${n.toLocaleString()}`;
+      const same = r.pots.every((p) => String(p.winners) === String(r.pots[0].winners));
+      const pots = same ? [{ winners: r.pots[0].winners, amount: r.pots.reduce((n, p) => n + p.amount, 0) }] : r.pots;
+      const { winners } = pots[0];
+      this.outcome = `${pots.map((p) => wins(p.winners, p.amount)).join(". ")}${same && r.shown ? ` with ${lower(Poker.describe([...g.hands[winners[0]], ...g.board])).replace(/^(pair|straight|flush|full)/, "a $1")}` : ""}`
+        + (r.out.length ? `. ${and(r.out.map((p) => this.name(p)))} ${r.out.length > 1 || you(r.out[0]) ? "are" : "is"} out` : "");
+      this.quiet();
+      this.render();
+      if (r.winners.some((p) => this.isHuman(p))) Sounds.play("cheer", 0.1);
+      if (!this.finished) this.keepFocus();
+      if (!this.finished || !(await this.beat(2600))) return;
+
+      const won = g.phase === "over" && this.isHuman(g.winner);
+      const order = [...g.seats].sort((a, b) => (g.place[a] || 1) - (g.place[b] || 1) || g.chips[b] - g.chips[a]);
+      const table = make("table", "vs-scores",
+        make("thead", "", make("tr", "", make("th", "", "Player"), make("th", "", "Finished"))),
+        make("tbody", "", ...order.map((p) => {
+          const row = make("tr", this.isHuman(p) ? "me" : "", make("th", "", this.name(p)), make("td", "", g.place[p] ? nth(g.place[p]) : g.chips[p].toLocaleString()));
+          row.firstChild.scope = "row";
+          return row;
+        })));
+      const people = g.seats.filter((p) => this.isHuman(p));
+      const title = won ? `${this.name(g.winner)} ${you(g.winner) ? "win" : "wins"} it all! 🎉` : people.length > 1 ? "The computer wins this time" : `You finished ${nth(g.place[people[0]])} of ${g.players}`;
+      this.finale(won, title, [make("p", "", won ? `All ${(g.players * Poker.START).toLocaleString()} chips, after ${plural(g.round + 1, "hand")}.` : `Out of chips after ${plural(g.round + 1, "hand")}. They're only for fun.`), table]);
+    }
+  }
+
+  const KINDS = { gin: GinTable, blackjack: BlackjackTable, cribbage: CribbageTable, hearts: HeartsTable, poker: PokerTable };
   const openers = Object.fromEntries(Object.entries(KINDS).map(([id, Kind]) => [id, Table.opener(Kind)]));
   globalThis.Versus = {
     open: (options) => openers[options.game].open(options),
