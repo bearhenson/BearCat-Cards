@@ -253,15 +253,15 @@
     },
     cribbage: {
       name: "Cribbage",
-      tagline: "Race Binx to the last peg",
+      tagline: "Peg to the finish with friends",
       computer: true,
       option: { label: "Play to", choices: [[61, "61 points", "shorter"], [121, "121 points", "classic"]] },
-      create: (target) => new Cribbage({ target }),
+      create: (target) => new Cribbage({ target, players: cribbageSeats().length }),
       stats: [["You", (g) => g.scores[0]], ["Binx", (g) => g.scores[1]], ["Play to", (g) => g.target]],
-      goal: "Be the first to peg all the way around the board, ahead of Binx the bearcat.",
+      goal: "Race to 61 or 121 points with 2–4 players, any mix of humans and computers on this device. Three play individually; four play as two teams: seats 1 + 3 against 2 + 4.",
       steps: [
-        { title: "Give two to the crib", text: "Keep four of your six cards. The crib is an extra hand, and you take turns to own it.", cards: ["4H", "5S", "6D", "JC"] },
-        { title: "Play up to 31", text: "Take turns to add a card. Making 15 or 31, a pair or a run scores points. If you can't add a card, the other player goes on.", cards: ["8C", ">", "7H"] },
+        { title: "Keep four cards", text: "With two players, give two of six cards to the crib. With three or four, give one of five. Three-player games add one unseen card from the deck. The dealer owns the crib.", cards: ["4H", "5S", "6D", "JC"] },
+        { title: "Play up to 31", text: "Take turns to add a card. Making 15 or 31, a pair or a run scores points. If you can't add a card, the next player who can play goes on.", cards: ["8C", ">", "7H"] },
         { title: "Count your hand", text: "The face-up starter counts as everybody's fifth card. Cards that add up to 15 score 2, a pair 2, and a run 1 for each card.", cards: ["5H", "10S", "JD", "QC"] },
       ],
       tips: [
@@ -270,9 +270,10 @@
         "Four cards in one suit score 4. Five with the starter score 5, and a crib needs all five.",
         "A jack in the starter's suit is 1 point. If the starter is a jack, the dealer gets 2.",
         "Playing the last card of a count is worth 1 point. Making 31 is worth 2 instead.",
-        "Is it Binx's crib? Don't give away fives or pairs.",
+        "Partners share a score and sit in alternating seats. The dealer’s team owns the crib.",
+        "Hands count in seat order after the dealer, then the dealer’s crib. First to the target wins immediately.",
       ],
-      controls: "Tap two cards for the crib, then tap a card to play it. The counting is done for you, and Hint is always there to help.",
+      controls: "Choose your crib cards, then tap Put in the crib. Tap a card to play it. Pass the device when asked; hands stay hidden until the next human is ready. Counting is automatic and Hint can help.",
       picture: [...Array.from({ length: 4 }, (_, i) => [48 + i * 11, 0, 16]), [26, 32, 19, 1], [62, 32, 19, 1], [76, 32, 19, 1], ...Array.from({ length: 4 }, (_, i) => [40 + i * 18, 64, 17, 1])],
     },
     hearts: {
@@ -298,6 +299,14 @@
       picture: [[66, 0, 19, 1], [42, 14, 19, 1], [90, 14, 19, 1], [66, 28, 19, 1], ...Array.from({ length: 8 }, (_, i) => [24 + i * 12, 63, 18, 1])],
     },
   };
+
+  function cribbageSeats() {
+    try {
+      const seats = JSON.parse(UI.load("cribbage-seats"));
+      if (Array.isArray(seats) && [2, 3, 4].includes(seats.length) && seats.every((s) => s === "human" || s === "computer")) return seats;
+    } catch { /* use the original two-player setup */ }
+    return ["human", "computer"];
+  }
 
   const optionOf = (id) => {
     const { option } = GAMES[id];
@@ -358,7 +367,7 @@
   }
 
   globalThis.Games = {
-    GAMES, SHAPE, WIDEST, wide, spots, howTo, thumbnail, optionOf,
+    GAMES, SHAPE, WIDEST, wide, spots, howTo, thumbnail, optionOf, cribbageSeats,
     setOption: (id, value) => UI.save("option-" + id, String(value)),
     known: (id) => UI.load("known-" + id) === "yes",
   };

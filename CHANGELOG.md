@@ -2,6 +2,13 @@
 
 Changes people can see, newest first, in the [Keep a Changelog](https://keepachangelog.com) style. When you ship a change people will notice, add a line under today's date (start the section if it isn't there). The **Changelog** check on pull requests fails when code changes without a line here; add the `no changelog` label for changes nobody will notice.
 
+## Unreleased
+
+### Added
+
+- Cribbage for 2–4 players with human or computer control at every seat: three-player individual games, four-player partnerships, private pass-and-play handoffs, and remembered player choices.
+- A third cribbage scoring track for three-player games and a readable, scrolling table for enlarged text.
+
 ## 2026-12-25
 
 ### Fixed

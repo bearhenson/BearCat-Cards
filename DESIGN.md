@@ -31,6 +31,17 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 
 ## Review evidence and open issues
 
+**26 December 2026, local multiplayer cribbage (implemented on `feat/cribbage-multiplayer`; not released):**
+
+- Users: 2–4 people sharing one device, one person playing computer opponents or a partner, or spectators watching computer seats. Two and three players score individually; four use alternating teams (seats 1 + 3 versus 2 + 4). Any seat can be human or computer; choices are remembered.
+- Private handoffs hide all human hands and clear hints immediately, then name the next player and require a reveal action. Only the active human can select cards. Public counting reveals all hands at the end as before.
+- Acceptance checked in a local Chromium browser with emulated viewports (not physical devices): 375 × 629, 734 × 331, 734 × 260, 744 × 1133, 1133 × 744 and 1328 × 730. Inspected player setup, the three-track board, four-player partnerships, crib selection, handoff and results. Active cards stayed on screen; the four-player active cards measured about 46 CSS pixels wide in the shortest landscape viewport.
+- Completed games through the actual table actions for all 28 human/computer seating combinations. Checked keyboard Enter for crib selection, hidden cards during handoff, focus on reveal, and that Gin, Blackjack, Hearts and Klondike still open without JavaScript errors.
+- Enlarged text to 200% on an emulated portrait phone. The table reserves more space for the prompt and labels, replaces the decorative board with numeric scores, and scrolls when space is short. The hand and Rules/Hint controls remained readable. Reduced Motion was enabled during the browser review; peg transitions now respect it.
+- All 61 Node tests passed, including 80 complete new three-/four-player games, team pegs and immediate wins, counting/dealer rotation, invalid crib choices and saved setup, hidden-hand independence of computer decisions, and private handoff rendering.
+- Design follows the adaptable grouping and text-size guidance in [Apple layout guidance](https://developer.apple.com/design/human-interface-guidelines/layout) and clear labels and non-colour feedback in [Apple accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility). This is local implementation evidence, not a WCAG conformance claim.
+- Still pending: physical iPhone 13 mini, iPad mini 6 and MacBook Air Safari review; VoiceOver, actual touch accuracy, every contrast pair, enlarged-text landscape and offline/Home Screen verification. These are review gaps for Scott’s release decision. Network multiplayer, custom player names and saving an unfinished game were not added.
+
 **25 December 2026, release verification:**
 - Scott approved release; [PR #5](https://github.com/bearhenson/BearCat-Cards/pull/5) merged as `c32dc98`. GitHub’s changelog check and all 56 Node tests passed; tests also passed on merged main.
 - GitHub Pages deployment succeeded. All 32 live app files, including service worker v13, matched the merged release byte for byte over HTTPS.

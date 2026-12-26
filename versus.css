@@ -91,3 +91,20 @@
   .vs-shown + .sol-results b { font-size: 1.15rem; }
   .solitaire .sol-sheet h2 { margin-bottom: 10px; font-size: 1.6rem; }
 }
+
+.peg.p2 { background: #15562F; border-radius: 0 50% 50%; }
+@media (prefers-reduced-motion: reduce) { .peg { transition: none; } }
+
+.crib-multi.side .vs-portrait { display: none; }
+.crib-multi.side .vs-plate b { font-size: 0.85rem; }
+.crib-multi.side .vs-note { font-size: 0.7rem; }
+.crib-multi.roomy:not(.side) .vs-plate { --a: 44px; }
+
+/* Larger text gets room to scroll; scores carry the decorative board's information. */
+.crib-large .sol-table { flex-direction: column; overflow-y: auto; }
+.crib-large .sol-felt { flex: 1 0 440px; touch-action: pan-y; }
+.crib-large .sol-bar { flex-direction: row; width: auto; padding: 8px calc(env(safe-area-inset-right) + 12px) 8px calc(env(safe-area-inset-left) + 12px); box-sizing: border-box; }
+.crib-large header.sol-bar { padding-top: calc(env(safe-area-inset-top) + 8px); }
+.crib-large .sol-foot { padding-bottom: calc(max(env(safe-area-inset-bottom) - 8px, 0px) + 8px); }
+.crib-large header.sol-bar .sol-stat:last-of-type { margin-bottom: 0; }
+.crib-large .vs-portrait { display: none; }

@@ -1,7 +1,7 @@
 # BearCat Cards: shared instructions for Codex and Claude
 
 ## What this is
-A home for card games in the browser: Klondike, TriPeaks, Golf and Spider solitaire, and Gin Rummy, Blackjack, Cribbage and Hearts against the computer, so far. Photos from NASA, Unsplash or the player go on the card backs, the table and, as a choice, the faces. Scott plans many more card games here.
+A home for card games in the browser: Klondike, TriPeaks, Golf and Spider solitaire, and Gin Rummy, Blackjack, Cribbage and Hearts against the computer, so far. Cribbage also supports 2–4 players with any mix of local humans and computers (implemented on the multiplayer feature branch; release pending review). Photos from NASA, Unsplash or the player go on the card backs, the table and, as a choice, the faces. Scott plans many more card games here.
 
 ## Hard constraints
 - Plain HTML, CSS and JavaScript: no build step, framework or packages.
