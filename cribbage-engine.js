@@ -1,5 +1,5 @@
-/* Cribbage for two: the rules and the computer player, with no screen.
-   Player 0 is you and player 1 is the computer. Cards are 0 to 51, as in
+/* Cribbage for two to four: the rules and the computer player, with no screen.
+   Four players form teams in alternating seats. Cards are 0 to 51, as in
    solitaire-engine.js.
 
      const g = new Cribbage({ target: 121 });
@@ -63,8 +63,9 @@
   const points = (parts) => parts.reduce((n, [, p]) => n + p, 0);
 
   class Cribbage {
-    constructor({ target = 121, random = Math.random } = {}) {
-      Object.assign(this, { target, random, scores: [0, 0], before: [0, 0], dealer: random() < 0.5 ? 0 : 1 });
+    constructor({ target = 121, players = 2, random = Math.random } = {}) {
+      if (![2, 3, 4].includes(players) || ![61, 121].includes(target)) throw new RangeError("Invalid cribbage setup");
+      Object.assign(this, { target, players, random, scores: Array(players === 4 ? 2 : players).fill(0), before: Array(players === 4 ? 2 : players).fill(0), dealer: Math.floor(random() * players) });
       this.deal();
     }
 
@@ -75,20 +76,23 @@
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
       this.deck = deck;
-      this.hands = [deck.splice(-6), deck.splice(-6)];
-      this.kept = [null, null];    // the four cards each player counts at the end
-      this.given = [[], []];       // what each put in the crib
+      this.hands = Array.from({ length: this.players }, () => deck.splice(this.players === 2 ? -6 : -5));
+      this.extra = this.players === 3 ? [deck.pop()] : [];
+      this.kept = Array(this.players).fill(null);    // the four cards each player counts at the end
+      this.given = Array.from({ length: this.players }, () => []);       // what each put in the crib
       this.starter = null;
       this.line = [];              // the cards in this count, and who played each
       this.played = [];            // from the counts before it
       this.full = false;           // nobody can add to this count
-      this.turn = 1 - this.dealer;
+      this.turn = (this.dealer + 1) % this.players;
       this.phase = "crib";         // then "play", "show" and "done"; "over" ends the game
       this.shown = [];
       this.news = null;
     }
 
-    get crib() { return this.given.flat(); }
+    team(who) { return this.players === 4 ? who % 2 : who; }
+    get discards() { return this.players === 2 ? 2 : 1; }
+    get crib() { return [...this.extra, ...this.given.flat()]; }
     get total() { return sum(this.line.map((p) => p.card)); }
     get winner() { const i = this.scores.findIndex((s) => s >= this.target); return i < 0 ? null : i; }
 
@@ -96,17 +100,18 @@
       const n = points(parts);
       this.news = n ? { who, points: n, why: parts.map(([w]) => w) } : null;
       if (!n) return;
-      this.before[who] = this.scores[who]; // where the back peg stands
-      this.scores[who] = Math.min(this.target, this.scores[who] + n);
+      const team = this.team(who);
+      this.before[team] = this.scores[team]; // where the back peg stands
+      this.scores[team] = Math.min(this.target, this.scores[team] + n);
       if (this.winner !== null) this.phase = "over";
     }
 
     toCrib(who, cards) {
-      if (this.phase !== "crib" || this.kept[who] || new Set(cards).size !== 2 || !cards.every((c) => this.hands[who].includes(c))) return false;
+      if (this.phase !== "crib" || !this.hands[who] || this.kept[who] || !Array.isArray(cards) || cards.length !== this.discards || new Set(cards).size !== this.discards || !cards.every((c) => this.hands[who].includes(c))) return false;
       this.given[who] = [...cards];
       this.hands[who] = without(this.hands[who], cards);
       this.kept[who] = [...this.hands[who]];
-      if (this.kept[0] && this.kept[1]) {
+      if (this.kept.every(Boolean)) {
         this.starter = this.deck.pop();
         this.phase = "play";
         this.score(this.dealer, rankOf(this.starter) === 11 ? [["a jack turned over", 2]] : []);
@@ -120,16 +125,21 @@
     }
 
     play(card) {
-      const who = this.turn, other = 1 - who;
+      const who = this.turn;
       if (!this.legal().includes(card)) return false;
       this.hands[who] = without(this.hands[who], [card]);
       this.line.push({ who, card });
       const parts = pegs(this.line.map((p) => p.card));
-      this.full = !this.legal(0).length && !this.legal(1).length;
-      if (this.full && this.total < 31) parts.push([this.hands[0].length + this.hands[1].length ? "the last card before 31" : "the last card", 1]);
+      this.full = this.hands.every((_, seat) => !this.legal(seat).length);
+      if (this.full && this.total < 31) parts.push([this.hands.some((hand) => hand.length) ? "the last card before 31" : "the last card", 1]);
       this.score(who, parts);
-      // Whoever can't add a card says "go", and the other plays on.
-      if (this.phase === "play" && !this.full && this.legal(other).length) this.turn = other;
+      // Skip seats that cannot add a card to this count.
+      if (this.phase === "play" && !this.full) {
+        for (let n = 1; n <= this.players; n++) {
+          const next = (who + n) % this.players;
+          if (this.legal(next).length) { this.turn = next; break; }
+        }
+      }
       return true;
     }
 
@@ -140,15 +150,21 @@
       this.line = [];
       this.full = false;
       this.news = null;
-      if (!this.hands[0].length && !this.hands[1].length) this.phase = "show";
-      else this.turn = this.hands[1 - last].length ? 1 - last : last;
+      if (this.hands.every((hand) => !hand.length)) this.phase = "show";
+      else {
+        for (let n = 1; n <= this.players; n++) {
+          const next = (last + n) % this.players;
+          if (this.hands[next].length) { this.turn = next; break; }
+        }
+      }
       return true;
     }
 
-    /** Counts the next hand. Whoever didn't deal goes first, and may win by it. */
+    /** Count clockwise after the dealer, then the dealer and the crib. */
     showNext() {
       if (this.phase !== "show") return null;
-      const n = this.shown.length, who = n ? this.dealer : 1 - this.dealer, isCrib = n === 2;
+      const n = this.shown.length, isCrib = n === this.players;
+      const who = isCrib ? this.dealer : (this.dealer + n + 1) % this.players;
       const cards = isCrib ? this.crib : this.kept[who];
       const row = { who, isCrib, cards, ...count(cards, this.starter, isCrib) };
       this.shown.push(row);
@@ -159,7 +175,7 @@
 
     nextHand() {
       if (this.phase !== "done") return false;
-      this.dealer = 1 - this.dealer;
+      this.dealer = (this.dealer + 1) % this.players;
       this.deal();
       return true;
     }
@@ -167,20 +183,21 @@
     // ---------- What a good player would do (the computer, and hints) ----------
     // It goes by its own cards and what has been turned up, never the other hand.
 
-    /** The two cards to give away: what the other four are worth with every
-     *  starter there could be, and a guess at what two cards bring to a crib. */
+    /** Choose discards by expected hand points and their value to the crib. */
     chooseCrib(who) {
-      const hand = this.hands[who], mine = who === this.dealer ? 1 : -1;
+      const hand = this.hands[who], mine = this.team(who) === this.team(this.dealer) ? 1 : -1;
       const starters = Array.from({ length: 52 }, (_, i) => i).filter((c) => !hand.includes(c));
+      const options = this.discards === 1 ? hand.map((c) => [c]) : hand.flatMap((a, i) => hand.slice(i + 1).map((b) => [a, b]));
       let top = null;
-      hand.forEach((a, i) => hand.slice(i + 1).forEach((b) => {
-        const keep = without(hand, [a, b]), gap = Math.abs(rankOf(a) - rankOf(b));
+      for (const cards of options) {
+        const keep = without(hand, cards);
         const worth = starters.reduce((n, s) => n + count(keep, s).total, 0) / starters.length;
-        const crib = (gap === 0 ? 2 : gap === 1 ? 0.8 : gap === 2 ? 0.4 : 0) + (valueOf(a) + valueOf(b) === 15 ? 2 : 0)
-          + [a, b].filter((c) => valueOf(c) === 5).length * 1.2;
+        const gap = cards.length === 2 ? Math.abs(rankOf(cards[0]) - rankOf(cards[1])) : -1;
+        const crib = (gap === 0 ? 2 : gap === 1 ? 0.8 : gap === 2 ? 0.4 : 0) + (sum(cards) === 15 ? 2 : 0)
+          + cards.filter((c) => valueOf(c) === 5).length * 1.2;
         const score = worth + crib * mine;
-        if (!top || score > top.score) top = { cards: [a, b], score };
-      }));
+        if (!top || score > top.score) top = { cards, score };
+      }
       return top.cards;
     }
 
@@ -189,7 +206,7 @@
       const who = this.turn, line = this.line.map((p) => p.card);
       const seen = [...this.kept[who], ...this.given[who], this.starter, ...line, ...this.played.map((p) => p.card)];
       const unseen = without(Array.from({ length: 52 }, (_, i) => i), seen);
-      const theirs = this.hands[1 - who].length;
+      const theirs = this.hands.reduce((n, hand, seat) => n + (seat === who ? 0 : hand.length), 0);
       let top = null;
       for (const card of this.legal()) {
         const now = [...line, card], total = sum(now);

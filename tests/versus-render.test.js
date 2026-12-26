@@ -70,3 +70,49 @@ test("the opponent table positions the hand and moves only the played card", () 
   assert.ok(Number(left.style.zIndex) > Number(right.style.zIndex));
   assert.equal(right.style.zIndex, right.dataset.z);
 });
+
+test("cribbage: changing human seats hides every hand and disables hints until reveal", () => {
+  const context = vm.createContext({ UI: { make() { return {}; } }, Klondike: { nameOf: String }, Games: {}, Look: {}, document: {} });
+  const load = (file) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), context);
+  load("table.js");
+  context.Table.opener = (Kind) => ({ open: () => Object.create(Kind.prototype) });
+  load("versus.js");
+  const table = context.Versus.open({ game: "cribbage" });
+  const { Cribbage } = require("../cribbage-engine.js");
+  const game = new Cribbage({ players: 4 });
+  const element = () => ({ style: {}, classList: { toggle() {}, contains() { return false; } }, offsetWidth: 100 });
+  Object.assign(table, {
+    game, viewer: 0, chosen: [], settling: false, counting: null,
+    players: ["human", "computer", "human", "computer"].map((type, i) => ({ type, name: `Player ${i + 1}` })),
+    layout: { w: 70, h: 98, W: 375, rows: 1, handY: 400, plate: { w: 92, h: 92 }, s: 0.6, line: [90, 300], midY: 200, deck: { x: 0, y: 200 }, crib: { x: 310, y: 200 } },
+    plates: Array.from({ length: 4 }, () => ({ el: element(), note: {} })),
+    felt: { classList: { contains() { return false; } } },
+    root: { classList: { contains() { return false; } } },
+    tags: [element(), element()], board: { show() {} }, stats: [],
+    quiet() {}, render() { this.lastPlaces = this.places(); },
+    showSheet(title, content, actions) { this.revealActions = actions; },
+    cover() {}, hintBtn: { focus() {} },
+  });
+  const before = table.places();
+  assert.ok(game.hands[0].every((c) => before.get(c).up && before.get(c).tap));
+  assert.ok(game.hands[2].every((c) => !before.get(c).up && !before.get(c).tap));
+  table.viewer = null;
+  assert.equal(table.reveal(2), false);
+  assert.equal(table.canHint, false);
+  for (const card of game.hands.flat()) assert.ok(!table.lastPlaces.get(card).up && !table.lastPlaces.get(card).tap);
+  assert.ok(table.tags[1].style.transform, "the private crib label is positioned");
+});
+
+test("cribbage: saved seat choices accept only two to four human or computer players", () => {
+  let saved = null;
+  const context = vm.createContext({ UI: { load: () => saved } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "games.js"), "utf8"), context);
+  for (const value of [null, "broken", '"human"', '[]', '["human"]', '["human","robot"]', '["human","human","human","human","human"]']) {
+    saved = value;
+    assert.equal(JSON.stringify(context.Games.cribbageSeats()), '["human","computer"]');
+  }
+  for (const seats of [["computer", "human"], ["human", "computer", "human"], ["computer", "computer", "computer", "computer"]]) {
+    saved = JSON.stringify(seats);
+    assert.equal(JSON.stringify(context.Games.cribbageSeats()), saved);
+  }
+});

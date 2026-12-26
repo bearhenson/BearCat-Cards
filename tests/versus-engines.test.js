@@ -357,3 +357,80 @@ test("cribbage: the computer beats someone playing any card, and never uses your
   }
   assert.ok(wins >= 85, `${wins} of 100`);
 });
+
+test("cribbage: three and four players deal, count in order and finish whole games", () => {
+  for (const players of [3, 4]) for (let seed = 0; seed < 40; seed++) {
+    const g = new Cribbage({ players, target: seed % 2 ? 61 : 121, random: seeded(seed) });
+    assert.equal(g.scores.length, players === 4 ? 2 : 3);
+    for (let i = 0; g.phase !== "over"; i++) {
+      assert.ok(i < 4000, "the game finishes");
+      if (g.phase === "crib") {
+        assert.ok(g.hands.every((h) => h.length === 5));
+        assert.equal(g.extra.length, players === 3 ? 1 : 0);
+        assert.equal(g.toCrib(-1, [0]), false);
+        assert.equal(g.toCrib(0, g.hands[0].slice(0, 2)), false);
+        for (let who = 0; who < players; who++) {
+          const choice = g.chooseCrib(who);
+          const real = g.hands.map((h) => [...h]);
+          g.hands = g.hands.map((h, seat) => seat === who ? h : h.map(() => -1));
+          assert.deepEqual(g.chooseCrib(who), choice, "discard choices do not inspect other hands");
+          g.hands = real;
+          assert.ok(g.toCrib(who, choice));
+          assert.equal(g.toCrib(who, choice), false);
+        }
+        assert.equal(g.crib.length, 4);
+        assert.ok(g.kept.every((h) => h.length === 4));
+        assert.equal(g.turn, (g.dealer + 1) % players);
+      } else if (g.phase === "play") {
+        whole([...g.deck, g.starter, ...g.crib, ...g.hands.flat(), ...g.line.map((p) => p.card), ...g.played.map((p) => p.card)]);
+        if (g.full) assert.ok(g.nextCount());
+        else {
+          const who = g.turn, choice = g.choose(), real = g.hands;
+          g.hands = real.map((h, seat) => seat === who ? h : h.map(() => -1));
+          assert.equal(g.choose(), choice, "play choices do not inspect other hands or partner cards");
+          g.hands = real;
+          assert.ok(g.play(choice));
+          assert.ok(g.total <= 31);
+        }
+      } else if (g.phase === "show") {
+        const n = g.shown.length, row = g.showNext();
+        assert.equal(row.who, n === players ? g.dealer : (g.dealer + n + 1) % players);
+        assert.equal(row.isCrib, n === players);
+      } else {
+        const dealer = g.dealer;
+        assert.ok(g.nextHand());
+        assert.equal(g.dealer, (dealer + 1) % players);
+      }
+    }
+    assert.equal(g.scores.filter((n) => n === g.target).length, 1);
+  }
+});
+
+test("cribbage: partnerships share both pegs and win immediately from either seat", () => {
+  const g = new Cribbage({ players: 4, target: 61, random: seeded(7) });
+  g.score(0, [["points", 20]]);
+  g.score(2, [["points", 10]]);
+  assert.deepEqual(g.scores, [30, 0]);
+  assert.deepEqual(g.before, [20, 0]);
+  g.score(3, [["points", 60]]);
+  g.score(1, [["points", 2]]);
+  assert.equal(g.winner, 1);
+  assert.equal(g.phase, "over");
+  assert.equal(g.toCrib(0, g.hands[0].slice(0, 1)), false);
+});
+
+test("cribbage: a multiplayer count skips go and empty hands, then restarts after the last player", () => {
+  const g = new Cribbage({ players: 3, random: seeded(4) });
+  Object.assign(g, { phase: "play", turn: 0, hands: [cards("KH AH"), cards("QS 2S"), cards("JC 3C")] });
+  for (const c of ["KH", "QS", "JC", "AH"]) assert.ok(g.play(card(c)));
+  assert.equal(g.total, 31);
+  assert.equal(g.news.points, 2);
+  assert.ok(g.full);
+  g.nextCount();
+  assert.equal(g.turn, 1);
+  g.play(card("2S")); g.play(card("3C"));
+  assert.ok(g.full);
+  assert.equal(g.news.points, 1);
+  g.nextCount();
+  assert.equal(g.phase, "show");
+});

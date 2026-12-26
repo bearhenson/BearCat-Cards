@@ -276,3 +276,10 @@ h1 span { color: var(--red); }
 @media (prefers-reduced-transparency: reduce) {
   .photo-table .sol-bar { background: #10131F; }
 }
+
+.crib-setup { margin-top: 20px; }
+.crib-setup h3 { margin-bottom: 8px; }
+.crib-seat { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.crib-seat > b { min-width: 52px; }
+.crib-seat .seg { flex: 1; }
+.crib-setup .goal { margin-top: 12px; }

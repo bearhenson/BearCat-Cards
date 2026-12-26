@@ -701,22 +701,23 @@
   /** A cribbage board: two lanes each, out along the top and back underneath,
    *  to the last hole on the left. The back peg shows where you came from. */
   class Board {
-    constructor(target) {
+    constructor(target, tracks) {
       this.half = (target - 1) / 2;
       this.target = target;
+      this.tracks = tracks;
       this.el = make("div", "vs-board");
       this.el.setAttribute("aria-hidden", "true"); // the scores are in the bar above
     }
     size(W, H) {
       const { half } = this, groups = Math.floor((half - 1) / 5);
       this.step = (W - 16) / (half + groups * 0.6 + 2.4);
-      this.lane = H / 5;
+      this.lane = H / (this.tracks * 2 + 1);
       const r = Math.min(this.step * 0.3, this.lane * 0.24), holes = [];
-      for (const who of [0, 1]) for (let n = 1; n < this.target; n++) holes.push(this.hole(who, n));
+      for (let who = 0; who < this.tracks; who++) for (let n = 1; n < this.target; n++) holes.push(this.hole(who, n));
       const end = this.hole(0, this.target);
       const dot = ({ x, y }, size) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${size.toFixed(1)}"/>`;
       this.el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${holes.map((h) => dot(h, r)).join("")}<g class="end">${dot(end, r * 1.8)}</g></svg>`;
-      this.pegs = [0, 1].flatMap((who) => [0, 1].map((front) => {
+      this.pegs = Array.from({ length: this.tracks }, (_, i) => i).flatMap((who) => [0, 1].map((front) => {
         const peg = make("i", `peg p${who}${front ? "" : " back"}`);
         peg.style.setProperty("--s", `${Math.max(8, Math.min(13, this.step * 1.35)).toFixed(1)}px`);
         this.el.append(peg);
@@ -726,9 +727,9 @@
     /** Where hole n is. 0 is just before the start. */
     hole(who, n) {
       const { half, step, lane } = this, along = (i) => 8 + step * (i + 0.5 + 0.6 * (i && 1 + Math.floor((i - 1) / 5)));
-      if (n >= this.target) return { x: along(0), y: lane * 3.5 };
+      if (n >= this.target) return { x: along(0), y: lane * (this.tracks + 1.5) };
       const back = n > half;
-      return { x: along(back ? this.target - n : n), y: lane * ((back ? 3 : 1) + who) };
+      return { x: along(back ? this.target - n : n), y: lane * ((back ? this.tracks + 1 : 1) + who) };
     }
     show(g) {
       this.pegs?.forEach(({ peg, who, front }) => {
@@ -739,30 +740,78 @@
   }
 
   class CribbageTable extends Versus {
-    seats() { return [null, BINX]; }
+    seats() {
+      if (!this.players) this.players = Games.cribbageSeats().map((type, i) => ({
+        type, name: type === "human" ? `Player ${i + 1}` : ["Computer 1", "Binx", "Bruno", "Cleo"][i],
+        card: [CLEO, BINX, BRUNO, CLEO][i].card,
+      }));
+      return this.players;
+    }
+    name(who) { return this.players[who].name; }
+    scoreName(team) {
+      return this.game.players === 4 ? `Team ${team + 1}` : this.name(team);
+    }
+    get humans() { return this.players.filter((p) => p.type === "human").length; }
+    get choosingSeat() { return this.players.findIndex((p, i) => p.type === "human" && !this.game.kept[i]); }
+    get actingSeat() { return this.game.phase === "crib" ? this.choosingSeat : this.game.turn; }
+
+    reveal(who) {
+      if (this.viewer === who) return true;
+      this.viewer = null;
+      this.quiet();
+      this.render();
+      this.showSheet(`Pass to ${this.name(who)}`, [make("p", "", "Keep your hand private. When the device is yours, reveal your cards.")], [
+        ["", `Show ${this.name(who)}’s hand`, () => {
+          this.viewer = who;
+          this.cover(false);
+          this.render();
+          (this.felt.querySelector(".sol-card.tap") || this.hintBtn).focus({ preventScroll: true });
+        }],
+        ["quiet", "Choose another game", () => this.close()],
+      ]);
+      return false;
+    }
+    hideHand() {
+      if (this.humans > 1) {
+        this.viewer = null;
+        this.clearHint();
+        this.felt.classList.add("still");
+        this.render();
+        void this.felt.offsetWidth;
+        this.felt.classList.remove("still");
+      }
+    }
 
     buildTable() {
       super.buildTable();
       this.tags = [0, 1].map(() => make("span", "vs-tag")); // the count, and whose crib it is
       this.felt.append(...this.tags);
+      this.felt.classList.toggle("crib-multi", this.players.length > 2 || !this.humans);
     }
 
     newGame() {
       this.board?.el.remove();
-      this.board = new Board(Games.optionOf(this.id));
+      this.board = new Board(Games.optionOf(this.id), this.players.length === 3 ? 3 : 2);
       this.felt.prepend(this.board.el);
       super.newGame();
     }
 
     layOut(W, H, side, plate) {
-      const top = plate.h - 12, say = side ? 28 : 42, lift = 14, tag = 16;
+      const textSize = parseFloat(getComputedStyle(this.prompt).fontSize), large = textSize > 22;
+      this.root.classList.toggle("crib-large", large);
+      W = this.felt.clientWidth;
+      H = this.felt.clientHeight;
+      side = !large && wide(W, H);
+      this.felt.classList.toggle("side", side);
+      const top = large ? 112 : this.players.length > 2 || !this.humans ? (side ? 54 : W >= 700 ? 144 : 116) : plate.h - 12, say = large ? textSize * 3.6 : side ? 28 : 42, lift = side ? 10 : 14, tag = large ? textSize * 1.4 : 16, padding = side ? 8 : 16;
       // On a phone on its side the board goes beside Binx, and otherwise beneath.
-      const boardH = side ? 54 : W >= 700 ? 74 : 52, under = side ? 0 : boardH + 10;
-      const w = Math.min(W / 3.85, (H - top - under - tag - say - lift - 16) / 2 / SHAPE, WIDEST), h = w * SHAPE;
-      const boardW = side ? W - plate.w - 150 : Math.min(W, 860);
-      const room = Math.max(0, H - top - under - tag - say - lift - 16 - h * 2);
+      const boardH = side ? 54 : W >= 700 ? 74 : 52, under = side || large ? 0 : boardH + 10;
+      this.board.el.hidden = large;
+      const w = Math.min(W / 3.85, (H - top - under - tag - say - lift - padding) / 2 / SHAPE, WIDEST), h = w * SHAPE;
+      const boardW = side ? (this.players.length === 2 ? W - plate.w - 150 : W * 0.48) : Math.min(W, 860);
+      const room = Math.max(0, H - top - under - tag - say - lift - padding - h * 2);
       const midY = top + under + 6 + room * 0.4, handY = H - h, sayY = handY - lift - say - room * 0.15;
-      this.positionBox(this.plates[1].el, 0, 0, plate.w, top);
+      this.plates.forEach((p, i) => this.positionBox(p.el, i * W / this.players.length, 0, plate.w, top));
       this.positionBox(this.board.el, side ? W - boardW : (W - boardW) / 2, side ? 6 : top + 6, boardW, boardH);
       this.board.size(boardW, boardH);
       this.positionBox(this.prompt, 0, sayY, W, say);
@@ -774,15 +823,27 @@
 
     begin() {
       this.chosen = [];
-      this.settling = false; // while the starter is turned over
-      this.counting = null; // the hand being counted: "you", "Binx" or the crib
+      this.settling = false;
+      this.counting = null;
+      this.viewer = this.humans === 1 ? this.players.findIndex((p) => p.type === "human") : null;
+      this.players.forEach((p, who) => {
+        if (p.type === "computer") this.game.toCrib(who, this.game.chooseCrib(who));
+      });
       this.fresh();
-      this.flyOut(this.game.hands[1 - this.game.dealer].flatMap((c, i) => [c, this.game.hands[this.game.dealer][i]]), this.layout.deck);
+      this.flyOut(this.game.hands.flat(), this.layout.deck);
+      this.stats.forEach(({ el }, i) => {
+        this.stats[i].value = (g) => i < g.scores.length ? g.scores[i] : g.target;
+        const track = i < this.game.scores.length;
+        el.parentElement.firstChild.textContent = track ? this.scoreName(i) : "Play to";
+      });
+      this.render();
+      if (this.game.phase === "crib") this.reveal(this.choosingSeat);
+      else this.playOn();
     }
 
-    get mine() { return !this.settling && this.game.phase === "play" && !this.game.full && this.game.turn === 0; }
-    get canHint() { return this.game.phase === "crib" || this.mine; }
-    get cribName() { return this.game.dealer ? "Binx's crib" : "Your crib"; }
+    get mine() { return !this.settling && this.game.phase === "play" && !this.game.full && this.game.turn === this.viewer && this.players[this.viewer]?.type === "human"; }
+    get canHint() { return (this.game.phase === "crib" && this.viewer === this.choosingSeat) || this.mine; }
+    get cribName() { return `${this.name(this.game.dealer)}’s crib`; }
 
     places() {
       const g = this.game, { w, h, W, plate, s, line, midY, deck, crib } = this.layout, m = new Map();
@@ -791,61 +852,76 @@
       const byRank = (a, b) => a % 13 - b % 13 || a - b;
       g.deck.forEach((c, i) => m.set(c, { ...deck, z: i, deep: i < g.deck.length - 3 }));
       if (g.starter !== null) m.set(g.starter, { ...deck, z: 60, up: true, label: `The starter: ${nameOf(g.starter)}` });
-      const hand = [...(showing ? g.kept[0] : g.hands[0])].sort(byRank);
+      const viewer = this.viewer;
+      const hand = viewer === null ? [] : [...(showing ? g.kept[viewer] : g.hands[viewer])].sort(byRank);
       this.handSpots(hand.length, (i) => this.chosen.includes(hand[i])).forEach((spot, i) => {
-        const c = hand[i], can = choosing || !!legal?.includes(c);
-        m.set(c, { ...spot, up: true, tap: can, dim: !!legal && !can, meld: this.counting === 0, picked: choosing ? this.chosen.includes(c) : undefined });
+        const c = hand[i], can = (choosing && viewer === this.choosingSeat) || !!legal?.includes(c);
+        m.set(c, { ...spot, up: true, tap: can, dim: !!legal && !can, meld: this.counting === viewer, picked: choosing ? this.chosen.includes(c) : undefined });
       });
-      // Binx's cards: face down, until they're counted.
-      const theirs = [...(showing ? g.kept[1] : g.hands[1])].sort(showing ? byRank : (a, b) => a - b), ts = Math.min(0.62, (plate.h - 16) / h);
-      theirs.forEach((c, i) => m.set(c, { x: plate.w + 4 + i * Math.min(w * ts * (showing ? 0.8 : 0.5), 30 + W * 0.02), y: 2, s: ts, z: 40 + i, up: showing, meld: this.counting === 1 }));
+      const others = this.players.map((_, who) => who).filter((who) => who !== viewer);
+      this.plates.forEach((p, who) => { p.el.hidden = who === viewer; });
+      others.forEach((who, seat) => {
+        const single = others.length === 1, compact = this.felt.classList.contains("side"), large = this.root.classList.contains("crib-large"), slot = (compact && !single ? W * 0.5 : W) / others.length;
+        const x = single ? 0 : seat * slot;
+        this.positionBox(this.plates[who].el, x, 0, single && !large ? plate.w : slot, large ? 64 : single ? plate.h - 12 : compact ? 26 : 64);
+        this.plates[who].note.textContent = g.players === 4 ? `Team ${g.team(who) + 1}` : "";
+        this.plates[who].el.classList.toggle("now", g.phase === "play" && !g.full && g.turn === who);
+        const theirs = [...(showing ? g.kept[who] : g.hands[who])].sort(showing ? byRank : (a, b) => a - b);
+        const ts = large ? 0.35 : single ? Math.min(0.62, (plate.h - 16) / h) : Math.min(0.42, (slot - 12) / (w * 3));
+        theirs.forEach((c, i) => m.set(c, { x: single && !large ? plate.w + 4 + i * Math.min(w * ts * (showing ? 0.8 : 0.5), 30 + W * 0.02) : x + (slot - w * ts * (1 + (theirs.length - 1) * 0.42)) / 2 + i * w * ts * 0.42,
+          y: large ? 70 : single ? 2 : compact ? 30 : 66, s: ts, z: 40 + i, up: showing, meld: this.counting === who }));
+      });
       // The crib, face down until the end; then it takes the middle of the table.
-      const open = this.counting === 2;
+      const open = this.counting === "crib";
       const middle = open ? rowSpots(4, w, line[0], W, w * 0.72) : rowSpots(g.line.length, w, ...line, w * (w < BIG ? 0.7 : 0.56));
       (open ? [...g.crib].sort(byRank) : g.crib).forEach((c, i) => m.set(c, open ? { x: middle[i], y: midY, z: 70 + i, up: true, meld: true } : { x: crib.x + i * w * s * 0.1, y: crib.y, s, z: 30 + i }));
       if (!open) g.line.forEach(({ who, card }, i) => m.set(card, { x: middle[i], y: midY + (who ? -1 : 1) * Math.min(8, h * 0.06), z: 70 + i, up: true, label: `${this.name(who)} played the ${nameOf(card)}` }));
 
-      const put = (el, text, x, y, cls = "") => { el.textContent = text; el.hidden = !text; el.className = `vs-tag ${cls}`; el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; };
-      put(this.tags[0], g.phase === "play" && g.line.length ? `Count ${g.total}` : "", (line[0] + line[1]) / 2, midY + h + 6, g.total === 31 || g.total === 15 ? "good" : "now");
+      const put = (el, text, x, y, cls = "") => { el.textContent = text; el.hidden = !text; el.className = `vs-tag ${cls}`; el.style.transform = `translate(${Math.max(el.offsetWidth / 2, Math.min(x, W - el.offsetWidth / 2))}px, ${y}px) translate(-50%, -50%)`; };
+      put(this.tags[0], g.phase === "play" && g.line.length ? `Count ${g.total}` : "", (line[0] + line[1]) / 2 - 32, midY + h + 6, g.total === 31 || g.total === 15 ? "good" : "now");
       put(this.tags[1], this.cribName, Math.min(crib.x + w * s * 0.65, W - 54), midY + h + 6);
       this.board.show(g);
-      this.plates[1].el.classList.toggle("now", g.phase === "play" && !g.full && g.turn === 1);
+
       return m;
     }
 
     todo() {
-      const g = this.game;
-      if (g.phase === "crib") return this.chosen.length < 2 ? `Choose 2 cards for ${g.dealer ? "Binx's" : "your"} crib` : "";
-      if (this.mine) return g.line.length ? `Your turn: the count is ${g.total}` : "Your turn: start a new count";
-      return g.phase === "play" && g.turn === 1 && !g.full ? "Binx is thinking…" : "";
+      const g = this.game, who = this.actingSeat;
+      if (g.phase === "crib") return `${this.name(who)}: choose ${g.discards} ${g.discards === 1 ? "card" : "cards"} for ${this.cribName}`;
+      if (this.mine) return `${this.name(g.turn)}: ${g.line.length ? `the count is ${g.total}` : "start a new count"}`;
+      return g.phase === "play" && !g.full ? `${this.name(g.turn)} is thinking…` : "";
     }
     buttons() {
       const g = this.game;
-      return g.phase === "crib" && this.chosen.length === 2 ? [["main", "Put in the crib", () => this.give(), `Put these two in ${g.dealer ? "Binx's" : "your"} crib`]] : [];
+      return g.phase === "crib" && this.viewer === this.choosingSeat && this.chosen.length === g.discards ? [["main", "Put in the crib", () => this.give()]] : [];
     }
 
     tap(card) {
       const g = this.game;
-      if (g.phase === "crib" && g.hands[0].includes(card)) {
+      if (!this.sheet.hidden) return;
+      if (g.phase === "crib" && this.viewer === this.choosingSeat && g.hands[this.viewer]?.includes(card)) {
         this.clearHint();
         if (this.chosen.includes(card)) this.chosen = this.chosen.filter((c) => c !== card);
-        else if (this.chosen.length < 2) this.chosen.push(card);
+        else if (this.chosen.length < g.discards) this.chosen.push(card);
         else this.shake(card);
         this.render();
-      } else if (this.mine && g.hands[0].includes(card)) {
+      } else if (this.mine && g.hands[this.viewer].includes(card)) {
         if (!g.legal().includes(card)) { this.shake(card); this.say("That would go over 31"); return; }
         this.clearHint();
         this.playCard(card);
+        this.hideHand();
         this.playOn();
       }
     }
 
     async give() {
       const g = this.game;
-      if (!g.toCrib(1, g.chooseCrib(1)) || !g.toCrib(0, this.chosen)) return;
+      if (!this.sheet.hidden || this.viewer !== this.choosingSeat || !g.toCrib(this.viewer, this.chosen)) return;
       this.chosen = [];
-      this.settling = true;
+      this.hideHand();
       this.clearHint();
+      if (g.phase === "crib") { this.reveal(this.choosingSeat); return; }
+      this.settling = true;
       this.tell();
       this.render();
       if (!(await this.beat(g.news ? 1800 : 900))) return;
@@ -859,16 +935,16 @@
       if (!news) return;
       Sounds.play("peg", 0.2);
       Sounds.play("peg", 0.32);
-      this.say(`${upper(news.why.join(" and "))}: ${news.points} for ${news.who ? "Binx" : "you"}`, 2600);
+      this.say(`${upper(news.why.join(" and "))}: ${news.points} for ${this.name(news.who)}`, 2600);
     }
     playCard(card) {
       const g = this.game, who = g.turn;
       g.play(card);
       if (g.news) this.tell();
-      else if (!g.full && g.turn === who && g.hands[1 - who].length) this.say(who ? "You can't add a card, so Binx goes on" : "Binx says “go”: play another");
+      else if (!g.full && g.turn === who && g.hands.some((hand, seat) => seat !== who && hand.length)) this.say(`The others say “go”: ${this.name(who)} plays on`);
     }
 
-    /** Plays for Binx until it's your turn, clears full counts, then counts the hands. */
+    /** Plays computer seats, pauses for each human, then counts the hands. */
     async playOn() {
       const g = this.game;
       for (;;) {
@@ -879,7 +955,7 @@
           if (!(await this.beat(1900))) return;
           g.nextCount();
         } else {
-          if (g.turn === 0) return;
+          if (this.players[g.turn].type === "human") { this.reveal(g.turn); return; }
           if (!(await this.beat(g.news ? 1700 : 1000))) return;
           this.playCard(g.choose());
         }
@@ -892,9 +968,9 @@
       while (g.phase === "show") {
         if (!(await this.beat(700))) return;
         const row = g.showNext();
-        this.counting = row.isCrib ? 2 : row.who;
+        this.counting = row.isCrib ? "crib" : row.who;
         this.render();
-        this.say(`${row.isCrib ? this.cribName : row.who ? "Binx's hand" : "Your hand"}: ${row.total ? plural(row.total, "point") : "nothing this time"}`, 3000);
+        this.say(`${row.isCrib ? this.cribName : `${this.name(row.who)}’s hand`}: ${row.total ? plural(row.total, "point") : "nothing this time"}`, 3000);
         if (row.total) { Sounds.play("peg", 0.2); Sounds.play("peg", 0.32); }
         if (!(await this.beat(1900))) return;
       }
@@ -906,7 +982,7 @@
       if (!this.canHint) return;
       this.clearHint();
       if (g.phase === "crib") {
-        this.chosen = g.chooseCrib(0);
+        this.chosen = g.chooseCrib(this.viewer);
         this.render();
         this.say("Keep the other four: they should score best", 3500);
       } else {
@@ -924,17 +1000,17 @@
         const list = make("div", "vs-cards small tiny", make("span", "vs-group", ...[...cards].sort((a, b) => a % 13 - b % 13).map(face)), make("span", "vs-group laid", face(g.starter)));
         list.setAttribute("role", "img");
         list.setAttribute("aria-label", `${cards.map(nameOf).join(", ")}, with the ${nameOf(g.starter)}`);
-        return make("div", "vs-shown", make("h3", "", isCrib ? this.cribName : who ? "Binx's hand" : "Your hand", make("small", "", plural(total, "point"))),
+        return make("div", "vs-shown", make("h3", "", isCrib ? this.cribName : `${this.name(who)}’s hand`, make("small", "", plural(total, "point"))),
           make("div", "vs-counted", list, make("p", "", parts.map(([what, n]) => `${what} ${n}`).join(" · ") || "Nothing this time")));
       });
-      const scores = make("div", "sol-results", ...[0, 1].map((who) => make("div", "", make("span", "", this.name(who)), make("b", "", String(g.scores[who])))));
+      const scores = make("div", "sol-results", ...g.scores.map((score, team) => make("div", "", make("span", "", this.scoreName(team)), make("b", "", String(score)))));
       if (g.phase === "over") {
-        const won = g.winner === 0, skunk = g.target > 100 && g.scores[1 - g.winner] <= 90;
-        this.finale(won, won ? (skunk ? "You won, and it's a skunk! 🦨" : "You won! 🎉") : skunk ? "Binx wins with a skunk" : "Binx wins this game", [
+        const won = this.players.some((p, who) => p.type === "human" && g.team(who) === g.winner), skunk = g.target > 100 && g.scores.every((score, team) => team === g.winner || score <= 90);
+        this.finale(won, `${this.scoreName(g.winner)} wins${skunk ? " with a skunk! 🦨" : won ? "! 🎉" : " this game"}`, [
           ...(skunk ? [make("p", "", "A skunk is winning by 31 points or more.")] : []), ...rows, scores]);
         return;
       }
-      const mine = g.shown.filter((r) => !r.who).reduce((n, r) => n + r.total, 0);
+      const mine = g.shown.filter((r) => this.players[r.who].type === "human").reduce((n, r) => n + r.total, 0);
       this.showSheet(mine >= 12 ? `${mine} points! 🎉` : "The count", [...rows, scores], [
         ["", "Next hand", () => { g.nextHand(); this.begin(); }],
         ["quiet", "Choose another game", () => this.close()],

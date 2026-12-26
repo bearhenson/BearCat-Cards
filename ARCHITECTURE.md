@@ -29,6 +29,7 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 2. The table looks the game up in `games.js`, makes its rules engine, and asks for a layout to fit the space it has. It asks again whenever the screen changes.
 3. The table draws whatever the engine says. Cards get their two sides from `look.js`, which sends a "look" event when the player changes something, so a game in progress changes too.
 
+Cribbage’s multiplayer update (decision 0006, implemented on `feat/cribbage-multiplayer`, release pending) reuses `versus.js`. The engine tracks seats independently of scoring tracks: three players score individually and four use two alternating teams. The table reads the saved seat types, runs computer turns and reveals one human hand at a time behind a named handoff screen.
 ## Adding a game
 **Solitaire:** write its rules with the calls listed at the top of `solo-engines.js`, add tests, then add an entry in `games.js`: name, levels, layout, scores and how to play.
 
@@ -36,7 +37,7 @@ A static web app: plain HTML, CSS and JavaScript, with no build step, framework 
 
 ## What it keeps
 All on this device, and nothing is sent anywhere:
-- `localStorage`, under names starting `bearcat-`: the game, each game's level, which instructions have been seen, the photos in use with their credits, the felt, the card sounds, the music and its volume, and the number of wins at each game.
+- `localStorage`, under names starting `bearcat-`: the game, each game's level, which instructions have been seen, the photos in use with their credits, the felt, the card sounds, the music and its volume, the number of wins at each game, and the cribbage seat configuration (`cribbage-seats`, a validated array of 2–4 human/computer choices; multiplayer feature branch, release pending).
 - IndexedDB (`bearcat-cards`): the player's own pictures, shrunk to at most 2,000 pixels, and the details and credit of each NASA and Unsplash photo they chose. Those photos still load from the web.
 
 ## Outside services

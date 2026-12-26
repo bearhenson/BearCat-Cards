@@ -33,6 +33,24 @@
     $("option").replaceChildren(option
       ? choice(option.label, option.choices, Games.optionOf(game), (v) => Games.setOption(game, v))
       : make("p", "goal", goal));
+    if (game === "cribbage") {
+      let seats = Games.cribbageSeats();
+      const setup = make("div", "crib-setup");
+      const drawSeats = () => {
+        setup.replaceChildren(make("h3", "", "Players"), choice("Number of players", [2, 3, 4].map((n) => [n, String(n)]), seats.length, (n) => {
+          seats = Array.from({ length: n }, (_, i) => seats[i] || "computer");
+          save("cribbage-seats", JSON.stringify(seats));
+          drawSeats();
+          setup.querySelector('[aria-pressed="true"]').focus();
+        }), ...seats.map((type, i) => make("div", "crib-seat", make("b", "", `Seat ${i + 1}`),
+          choice(`Seat ${i + 1} player`, [["human", "Human"], ["computer", "Computer"]], type, (v) => {
+            seats[i] = v;
+            save("cribbage-seats", JSON.stringify(seats));
+          }))), make("p", "goal", seats.length === 4 ? "Teams: seats 1 + 3 against 2 + 4. Humans share this device." : "Each player has their own score. Humans share this device."));
+      };
+      drawSeats();
+      $("option").append(setup);
+    }
     $("howBtn").setAttribute("aria-label", `How to play ${name}`);
     $("playBtn").textContent = `Play ${name}`;
   }

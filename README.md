@@ -14,7 +14,7 @@ Eight card games for the browser, four of solitaire and four against the compute
   - **Gin Rummy**: match your cards before Cleo the cat does. Matched cards turn gold. Play to 50 or 100 points.
   - **Blackjack**: get closer to 21 than Bruno the bear, and turn 500 chips into 1,000. You can double and split. The chips are only for fun.
   - **Hearts**: dodge the points against Cleo, Bruno and Binx the bearcat. Play to 50 or 100 points.
-  - **Cribbage**: race Binx around a pegging board to 61 or 121 points. The counting is done for you.
+  - **Cribbage**: 2–4 players, with any mix of humans and computers. Three play individually; four play in partnerships. Humans share the device with private handoffs. Play to 61 or 121 on a pegging board, with automatic counting. Implemented on the multiplayer feature branch; release pending review.
 - **Fair opponents**: the computer never looks at your cards.
 - **How to play**: illustrated instructions for each game, shown the first time you play it, and always on the home page and in the pause menu.
 - **Hand-drawn cards**: bear kings, cat queens and bearcat jacks, each suit with its own robes, and a paw print in every ace. Small screens get bigger numbers and simpler pictures.
