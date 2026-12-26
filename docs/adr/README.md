@@ -9,7 +9,7 @@ Short notes on the big choices in BearCat Cards: what we decided, why, and what 
 | 0003 | `0003-music-from-rattle-and-pale-blue.md`: the background music is copied from Rattle and Pale Blue · Web | Accepted |
 | 0004 | `0004-one-table-for-every-game.md`: every solitaire game shares one table, and the cards go their own way from Photo Match's | Accepted |
 | 0005 | `0005-games-against-the-computer.md`: games against the computer have their own table, and the computer plays fairly | Accepted |
-| 0006 | `0006-local-multiplayer-cribbage.md`: 2–4 local players, mixed humans/computers and alternating partnerships | Accepted for implementation; release pending |
+| 0006 | `0006-local-multiplayer-cribbage.md`: 2–4 local players, mixed humans/computers and alternating partnerships | Accepted · Released 2026-12-26 |
 
 ## Writing a new one
 

@@ -31,7 +31,15 @@ iPhone 13 mini, iPad mini 6 and MacBook Air first, with touch, mouse or keyboard
 
 ## Review evidence and open issues
 
-**26 December 2026, local multiplayer cribbage (implemented on `feat/cribbage-multiplayer`; not released):**
+**26 December 2026, multiplayer release verification:**
+
+- Scott approved merging and publishing. [PR #7](https://github.com/bearhenson/BearCat-Cards/pull/7) merged to `main` as `d0edb97`.
+- All 61 Node tests passed on merged main. GitHub’s tests and [Pages deployment](https://github.com/bearhenson/BearCat-Cards/actions/runs/51960854837) succeeded.
+- All 32 published app files, including service worker v14, matched the merged release byte for byte over HTTPS.
+- A fresh Chromium browser loaded the real live site at 375 × 629 and verified four seats with mixed human/computer players, keyboard crib selection and private handoffs from Player 1 to Player 3, without JavaScript errors. This smoke check blocked service workers to test the current published files.
+- The physical Safari, VoiceOver, touch accuracy, contrast, enlarged-text landscape and offline/Home Screen checks listed below remain pending. Scott approved release with these documented review gaps.
+
+**26 December 2026, local multiplayer cribbage (before release):**
 
 - Users: 2–4 people sharing one device, one person playing computer opponents or a partner, or spectators watching computer seats. Two and three players score individually; four use alternating teams (seats 1 + 3 versus 2 + 4). Any seat can be human or computer; choices are remembered.
 - Private handoffs hide all human hands and clear hints immediately, then name the next player and require a reveal action. Only the active human can select cards. Public counting reveals all hands at the end as before.
